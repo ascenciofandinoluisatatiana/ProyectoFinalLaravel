@@ -117,6 +117,7 @@
     document.getElementById('boton-invitado').addEventListener('click', function () {
         try {
             sessionStorage.setItem('umbral-invitado', JSON.stringify({ rol: 'invitado' }));
+            sessionStorage.setItem('umbral-ayuda', '1'); // pide que el portal muestre la ayuda corta de bienvenida
         } catch (e) {}
         window.location.href = '/inmuebles';
     });

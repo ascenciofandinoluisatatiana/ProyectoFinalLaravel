@@ -1,0 +1,22 @@
+/* Mejor contraste del portal del invitado (pensado para personas mayores).
+   Sube el contraste del texto secundario ("muted"), hace más visibles los bordes y deja un anillo de foco claro
+   para quien navega con teclado. Se carga al final para ganar a las hojas anteriores. */
+[data-theme="dark"] {
+  --muted: #cfcfd8;   /* antes #a1a1aa */
+  --border: #4a4262;  /* antes #2a2433 */
+}
+[data-theme="light"] {
+  --muted: #4a4258;   /* antes #6b6280 */
+  --border: #cdbfe6;  /* antes #e9ddf7 */
+}
+/* corazón de favoritos: el gris claro sobre el círculo blanco casi no se veía */
+.fav { color: #6b6280; }
+/* anillo de foco visible al navegar con el teclado */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #c084fc;
+  outline-offset: 2px;
+}
+[data-theme="light"] a:focus-visible, [data-theme="light"] button:focus-visible, [data-theme="light"] input:focus-visible,
+[data-theme="light"] select:focus-visible, [data-theme="light"] textarea:focus-visible, [data-theme="light"] [tabindex]:focus-visible {
+  outline-color: #7e22ce;
+}

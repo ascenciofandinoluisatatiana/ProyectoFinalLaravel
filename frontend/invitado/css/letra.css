@@ -1,0 +1,355 @@
+/* Tamaño de letra del portal (botón A+ del encabezado): se generó leyendo los tamaños en px de cada hoja de estilo.
+   Solo actúa cuando <html> tiene data-letra; el factor viene de --letra (1.15 o 1.3). */
+/* invitado.css */
+html[data-letra] button,html[data-letra] input,html[data-letra] select,html[data-letra] textarea{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .logo{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .brand b{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .brand small{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .nav-label{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .guest-card h4{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .guest-card p{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .topbar h1{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .avatar{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .user-chip b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .user-chip small{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .btn-sm{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .tag{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .banner h2{font-size:calc(34px*var(--letra,1))}
+html[data-letra] .pill{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .stat .ico{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .stat b{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .stat span{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .field label{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .res-head h3{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .res-head small{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .chip{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .pimg{font-size:calc(46px*var(--letra,1))}
+html[data-letra] .b{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .fav{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .price{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .price small{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .ptitle{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .loc{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .specs{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .mini-seller{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .mini-seller .avatar{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .empty i{font-size:calc(40px*var(--letra,1))}
+html[data-letra] .scard .avatar{font-size:calc(18px*var(--letra,1))}
+html[data-letra] .scard h4{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .scard ul{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .ver-tag{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .mclose{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .mhero{font-size:calc(90px*var(--letra,1))}
+html[data-letra] .mcols h2{font-size:calc(24px*var(--letra,1))}
+html[data-letra] .mcols h5{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .note{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .sum{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .chk{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .calc-out b{font-size:calc(28px*var(--letra,1))}
+@media(max-width:600px){
+html[data-letra] .banner h2{font-size:calc(26px*var(--letra,1))}
+}
+html[data-letra] .hero h2{font-size:calc(44px*var(--letra,1))}
+html[data-letra] .hero p{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .hbar .hico{font-size:calc(17px*var(--letra,1))}
+html[data-letra] .hbar input{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .hmore .chev{font-size:calc(11px*var(--letra,1))}
+@media(max-width:700px){
+html[data-letra] .hero h2{font-size:calc(30px*var(--letra,1))}
+}
+html[data-letra] #mSellers h3{font-size:calc(24px*var(--letra,1))}
+@media(max-width:600px){
+html[data-letra] .res-head h3{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .mcols h2{font-size:calc(21px*var(--letra,1))}
+}
+/* premium.css */
+html[data-letra] .prem-crown{font-size:calc(25px*var(--letra,1))}
+html[data-letra] .prem-head h3{font-size:calc(28px*var(--letra,1))}
+html[data-letra] .prem-head p{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .prem-top{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rank{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .tier-chip{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .rest-sub{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .pcard.is-prem .price{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .btn-more{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .rest-head{font-size:calc(20px*var(--letra,1))}
+@media(max-width:600px){
+html[data-letra] .prem-head h3{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .prem-crown{font-size:calc(20px*var(--letra,1))}
+}
+html[data-letra] .car-btn{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .pactions .btn{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .pactions .btn i{font-size:calc(12px*var(--letra,1))}
+/* mejoras.css */
+html[data-letra] .pcard .pimg{font-size:calc(54px*var(--letra,1))}
+html[data-letra] .pcard .price{font-size:calc(25px*var(--letra,1))}
+html[data-letra] .pcard.is-prem .price{font-size:calc(27px*var(--letra,1))}
+html[data-letra] .pcard .ptitle{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .prem-count{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .fm-head h3::before{font-size:calc(18px*var(--letra,1))}
+html[data-letra] .pshare .lbl{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .sh{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .pcard .fav{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .nav-count{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .pcard .pimg{font-size:calc(38px*var(--letra,1))}
+html[data-letra] .pcard .b{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .fav{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .pcard .price,html[data-letra] .pcard.is-prem .price{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .pcard .price small{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .ptitle{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .pcard .loc{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .specs{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .mini-seller{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .mini-seller .avatar{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .mini-seller small{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .pshare .lbl{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .sh{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .pcard .pactions .btn{font-size:calc(11px*var(--letra,1))}
+@media (max-width: 480px){
+html[data-letra] .pcard .price,html[data-letra] .pcard.is-prem .price{font-size:calc(21px*var(--letra,1))}
+}
+html[data-letra] .tier-head h4{font-size:calc(18px*var(--letra,1))}
+html[data-letra] .tier-head p{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .tier-medal{font-size:calc(18px*var(--letra,1))}
+html[data-letra] .tier-n{font-size:calc(13px*var(--letra,1))}
+@media (max-width: 600px){
+html[data-letra] .tier-head h4{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .tier-head p{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .tier-medal{font-size:calc(16px*var(--letra,1))}
+}
+html[data-letra] .nv-tx b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .nv-tx small{font-size:calc(12px*var(--letra,1))}
+@media (max-width: 760px){
+html[data-letra] .quick .qchip{font-size:calc(12px*var(--letra,1))}
+}
+@media (max-width: 480px){
+html[data-letra] .trust .tr-ic{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .trust .tr-i b{font-size:calc(11.5px*var(--letra,1))}
+}
+/* calificaciones.css */
+html[data-letra] .dtab{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .dtab-n{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .rv-stars{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .rv-stars.sm{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-line{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .rv-mini i{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .rv-h{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-n{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .rv-who small{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .rv-big{font-size:calc(46px*var(--letra,1))}
+html[data-letra] .rv-score .rv-stars{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .rv-score small{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .rv-bar{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .rv-bar span i{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .rv-empty-sum i,html[data-letra] .rv-empty i{font-size:calc(30px*var(--letra,1))}
+html[data-letra] .rv-empty-sum small,html[data-letra] .rv-empty small{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-hint{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .rv-lbl{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .rv-star{font-size:calc(26px*var(--letra,1))}
+html[data-letra] .rv-picklbl{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-count{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .rv-err{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-av{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-body time{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .rv-chip{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .rv-body p.rv-notext{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-fail i{font-size:calc(20px*var(--letra,1))}
+@media (max-width: 380px){
+html[data-letra] .dtabs .dtab{font-size:calc(12.5px*var(--letra,1))}
+}
+@media (max-width: 600px){
+html[data-letra] .dtab{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rv-big{font-size:calc(40px*var(--letra,1))}
+}
+/* hero-visual.css */
+html[data-letra] .ha-thumb{font-size:calc(18px*var(--letra,1))}
+html[data-letra] .ha-badge{font-size:calc(10.5px*var(--letra,1))}
+html[data-letra] .ha-title{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .ha-loc,html[data-letra] .ha-specs{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .ha-price{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .ha-price small{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .ha-go{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .ha-chip{font-size:calc(12.5px*var(--letra,1))}
+@media (min-width: 701px){
+html[data-letra] .hero.has-art h2{font-size:calc(38px*var(--letra,1))}
+html[data-letra] .hero.has-art p{font-size:calc(15px*var(--letra,1))}
+}
+/* comercial.css */
+html[data-letra] .pcard .price,html[data-letra] .pcard.is-prem .price{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .pcard .price small{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .pimg .ver-pill{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .pimg .ver-pill i{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .gc-cta h4{font-size:calc(9.5px*var(--letra,1))}
+html[data-letra] .gc-title{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .gc-ico{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .gc-list li{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .gc-cta a.btn-primary{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .gc-cta a.btn-primary::after{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .gc-foot{font-size:calc(11.5px*var(--letra,1))}
+/* experiencia.css */
+html[data-letra] .tr-ic{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .tr-i b{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .tr-i small{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .qchip{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .qchip i{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .qs-btn,html[data-letra] .qs-save{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .qs-btn i,html[data-letra] .qs-save i{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .qs-btn em{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .qs-go{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .qs-go i{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .qs-none{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .rc-head h4{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .rc-clear{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .rc-ph{font-size:calc(18px*var(--letra,1))}
+html[data-letra] .rc-tx{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .rc-tx b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .rc-tx b small{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .sh-toggle{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .pcard .cmp{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .cmp-it{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .cmp-it button{font-size:calc(9px*var(--letra,1))}
+html[data-letra] .cmp-ph{font-size:calc(28px*var(--letra,1))}
+html[data-letra] .cmp-rm{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .cmp-h .btn{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .cmp-l{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .cmp-c{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .cmp-c small{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .cmp-price{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .cmp-c.best::after{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .em-ic{font-size:calc(30px*var(--letra,1))}
+html[data-letra] #cards .empty.em2 .em-ic i{font-size:calc(30px*var(--letra,1))}
+html[data-letra] .em2 h4{font-size:calc(18px*var(--letra,1))}
+html[data-letra] .em2 p{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .ft-head h3{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .ft-head p{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .ft-top b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .ft-top small{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .ft-rv{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .ft-rv.none{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .ft-ver{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .faq h3{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .faq summary{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .faq summary::after{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .faq details p{font-size:calc(13.5px*var(--letra,1))}
+html[data-letra] .wl-card h2{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .wl-sub{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .wl-steps b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .wl-steps small{font-size:calc(12.5px*var(--letra,1))}
+@media (max-width: 700px){
+html[data-letra] .tr-ic{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .bnav button{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .bnav button i{font-size:calc(17px*var(--letra,1))}
+html[data-letra] .bnav em{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .cmp-c{font-size:calc(12px*var(--letra,1))}
+}
+html[data-letra] .map-head h3{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .map-head p{font-size:calc(13px*var(--letra,1))}
+/* chatbot.css */
+html[data-letra] .cb-fab{font-size:calc(14.5px*var(--letra,1))}
+html[data-letra] .cb-fab-ic{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .cb-tip{font-size:calc(13.5px*var(--letra,1))}
+html[data-letra] .cb-tip::after{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .cb-tip-x{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .cb-av{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .cb-ht b{font-size:calc(17px*var(--letra,1))}
+html[data-letra] .cb-ht small{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .cb-m{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .cb-chip{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .cb-chip.s i{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .cb-form input{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .cb-send{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .cb-note{font-size:calc(10.5px*var(--letra,1))}
+html[data-letra] .cb-pi{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .cb-op{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .cb-pr{font-size:calc(15px*var(--letra,1))}
+html[data-letra] .cb-pr small{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .cb-pt{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .cb-st{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .cb-pl{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .cb-pl i{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .cb-ps{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .cb-ps i{font-size:calc(10.5px*var(--letra,1))}
+html[data-letra] .cb-more small{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .cb-all{font-size:calc(12.5px*var(--letra,1))}
+html[data-letra] .cb-foco{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .cb-foco small{font-size:calc(11px*var(--letra,1))}
+/* detalle-extra.css */
+html[data-letra] .nx-h{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .nx-l{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .nx-cuota b{font-size:calc(22px*var(--letra,1))}
+html[data-letra] .nx-ctrl label{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .nx-ctrl select,html[data-letra] .nx-form input,html[data-letra] .nx-form select,html[data-letra] .nx-form textarea{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .nx-s{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .nx-form h6{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .nx-err{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .nx-ok > i{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .nx-ok b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .nx-ok p{font-size:calc(12px*var(--letra,1))}
+/* filtros-flotantes.css */
+html[data-letra] .panel#filters.flt-fixed .field label{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .panel#filters.flt-fixed .field select,html[data-letra] .panel#filters.flt-fixed .field input{font-size:calc(12.5px*var(--letra,1))}
+@media (max-width: 700px){
+html[data-letra] .panel#filters.flt-fixed .field label{font-size:calc(9.5px*var(--letra,1))}
+html[data-letra] .panel#filters.flt-fixed .field select,html[data-letra] .panel#filters.flt-fixed .field input{font-size:calc(12.5px*var(--letra,1))}
+}
+/* contacto-rapido.css */
+html[data-letra] #mContact .mclose{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .ct-h{font-size:calc(19px*var(--letra,1))}
+html[data-letra] .ct-img{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .ct-prop b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .ct-prop small{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .ct-prop strong{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .ct-prop em{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .ct-sel .avatar{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .ct-sel b{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .ct-sel small{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .ct-a{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .ct-a i{font-size:calc(16px*var(--letra,1))}
+html[data-letra] .ct-or{font-size:calc(12px*var(--letra,1))}
+html[data-letra] #ctForm label{font-size:calc(12px*var(--letra,1))}
+html[data-letra] #ctForm input,html[data-letra] #ctForm textarea{font-size:calc(13px*var(--letra,1))}
+html[data-letra] #ctForm .btn{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .ct-note{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .ct-l{font-size:calc(13px*var(--letra,1))}
+@media (max-width: 420px){
+html[data-letra] .ct-a{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .ct-a i{font-size:calc(15px*var(--letra,1))}
+}
+/* movil-app.css */
+@media (max-width: 1100px){
+html[data-letra] .pcard .pimg{font-size:calc(34px*var(--letra,1))}
+html[data-letra] .pcard .price{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .pcard .price small{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .ptitle{font-size:calc(13px*var(--letra,1))}
+html[data-letra] .pcard .loc{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .specs{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .pactions .btn{font-size:calc(11.5px*var(--letra,1))}
+html[data-letra] .pcard .badges .b,html[data-letra] .pcard .ver-pill,html[data-letra] .pcard .tier-chip,html[data-letra] .pcard .rank{font-size:calc(9.5px*var(--letra,1))}
+}
+@media (max-width: 700px){
+html[data-letra] .stat b{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .stat span{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .btn-filtros-movil{font-size:calc(20px*var(--letra,1))}
+html[data-letra] .panel#filters.fmodal:not(.flt-plegado) .field label{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .panel#filters.fmodal:not(.flt-plegado) .field select,html[data-letra] .panel#filters.fmodal:not(.flt-plegado) .field input{font-size:calc(13px*var(--letra,1))}
+}
+@media (max-width: 700px){
+html[data-letra] .pcard .pimg{font-size:calc(28px*var(--letra,1))}
+html[data-letra] .pcard .price,html[data-letra] .pcard.is-prem .price{font-size:calc(14px*var(--letra,1))}
+html[data-letra] .pcard .price small{font-size:calc(9px*var(--letra,1))}
+html[data-letra] .pcard .ptitle{font-size:calc(12px*var(--letra,1))}
+html[data-letra] .pcard .loc{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .specs{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .specs i{font-size:calc(9px*var(--letra,1))}
+html[data-letra] .pcard .rank{font-size:calc(10.5px*var(--letra,1))}
+html[data-letra] .pcard .pimg .ver-pill i{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .badges .b{font-size:calc(9px*var(--letra,1))}
+html[data-letra] .pcard .badges .b-prem i{font-size:calc(10px*var(--letra,1))}
+html[data-letra] .pcard .fav,html[data-letra] .pcard .cmp{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .sh-toggle,html[data-letra] .pcard .pshare > button:first-child{font-size:calc(11px*var(--letra,1))}
+html[data-letra] .pcard .pactions .btn,html[data-letra] .pcard .pactions .btn-sm{font-size:calc(10.5px*var(--letra,1))}
+html[data-letra] .pcard .pactions .btn i{font-size:calc(10px*var(--letra,1))}
+}
+@media (max-width: 700px){
+html[data-letra] #bnav .bn-extra i{font-size:calc(18px*var(--letra,1))}
+}

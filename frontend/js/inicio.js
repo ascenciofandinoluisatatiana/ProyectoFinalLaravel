@@ -122,6 +122,13 @@
         window.location.href = '/inmuebles';
     });
 
+    /* Los enlaces que llevan al listado ("Ver propiedades") también piden la ayuda de bienvenida */
+    document.querySelectorAll('a[href="/inmuebles"]').forEach(function (a) {
+        a.addEventListener('click', function () {
+            try { sessionStorage.setItem('umbral-ayuda', '1'); } catch (e) {}
+        });
+    });
+
     /* =========================================================
        REGISTRO DE CUENTAS NUEVAS (persona o inmobiliaria)
        ========================================================= */

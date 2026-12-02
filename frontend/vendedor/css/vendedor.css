@@ -9,11 +9,11 @@
 
 /* ---------- Color por operación ---------- */
 :root {
-    --op-1: #5b3df0;
+    --op-1: #7e22ce;
     --op-2: #9333ea;
-    --op-texto: #5b3df0;
-    --op-glow: rgba(124, 58, 237, 0.16);
-    --op-sombra: rgba(91, 61, 240, 0.35);
+    --op-texto: #7e22ce;
+    --op-glow: rgba(126, 34, 206, 0.16);
+    --op-sombra: rgba(126, 34, 206, 0.35);
     --ok: #7e22ce;
     --ok-fondo: rgba(126, 34, 206, 0.14);
     --aviso: #d4b062;
@@ -29,7 +29,7 @@
     --aviso: #e3c985;
     --peligro: #b25ae8;
 }
-.op-venta { --op-1: #5b3df0; --op-2: #9333ea; --op-texto: #5b3df0; --op-glow: rgba(124, 58, 237, 0.16); --op-sombra: rgba(91, 61, 240, 0.35); }
+.op-venta { --op-1: #7e22ce; --op-2: #9333ea; --op-texto: #7e22ce; --op-glow: rgba(126, 34, 206, 0.16); --op-sombra: rgba(126, 34, 206, 0.35); }
 .op-arriendo { --op-1: #0d9488; --op-2: #7e22ce; --op-texto: #0b8a7e; --op-glow: rgba(20, 184, 166, 0.18); --op-sombra: rgba(13, 148, 136, 0.35); }
 [data-theme="dark"] .op-venta { --op-texto: #c997f6; --op-glow: rgba(139, 92, 246, 0.22); }
 [data-theme="dark"] .op-arriendo { --op-texto: #4fe0cb; --op-glow: rgba(20, 184, 166, 0.22); }

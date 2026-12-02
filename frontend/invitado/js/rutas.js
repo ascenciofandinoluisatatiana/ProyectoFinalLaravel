@@ -13,6 +13,9 @@ const RT = (function () {
   'use strict';
 
   var BASE = '/inmuebles';
+  // La barra de direcciones muestra solo el dominio (ocultar-ruta.js): la ruta verdadera se lee de window.UMBRAL_RUTA
+  function rp() { return (window.UMBRAL_RUTA && window.UMBRAL_RUTA.pathname) || location.pathname; }
+  function rs() { return window.UMBRAL_RUTA ? window.UMBRAL_RUTA.search : location.search; }
   var navegando = false;          // true mientras la propia navegación (Atrás/Adelante/enlace) abre o cierra el detalle
   var original = null;            // título y metas de la página antes de abrir un detalle
 
@@ -30,7 +33,7 @@ const RT = (function () {
     var m = /^\/inmuebles\/(?:venta|arriendo)\/[^\/]*?-(\d+)\/?$/.exec(pathname);
     return m ? +m[1] : null;
   }
-  function enDetalle() { return idDe(location.pathname) !== null; }
+  function enDetalle() { return idDe(rp()) !== null; }
   function detalleAbierto() { var m = document.querySelector('#mDetail'); return !!(m && m.classList.contains('open')); }
 
   /* ---------- metadatos para buscadores y redes ---------- */
@@ -97,7 +100,7 @@ const RT = (function () {
   /* ---------- historial ---------- */
   function irAlDetalle(p) {
     var ruta = pathOf(p);
-    if (location.pathname !== ruta) {
+    if (rp() !== ruta) {
       if (navegando || enDetalle()) history.replaceState({ umbralProp: p.id }, '', ruta);   // viene de la URL o cambia de inmueble: no se apila otra entrada
       else history.pushState({ umbralProp: p.id }, '', ruta);                                  // click normal: nueva entrada (Atrás vuelve al listado)
     } else if (!history.state || history.state.umbralProp !== p.id) {
@@ -131,7 +134,7 @@ const RT = (function () {
     restaurarMeta();
   }
   function abrirDesdeUrl() {
-    var id = idDe(location.pathname), p = id !== null && P.find(function (x) { return x.id === id; });
+    var id = idDe(rp()), p = id !== null && P.find(function (x) { return x.id === id; });
     if (!p) {
       if (id !== null) { try { toast(t('no_results')); } catch (_) { } history.replaceState(null, '', BASE); }
       return;
@@ -146,14 +149,14 @@ const RT = (function () {
   });
 
   /* ---------- entrada por URL: /inmuebles/venta/...-12   o el enlace viejo ?propiedad=12 ---------- */
-  var viejo = new URLSearchParams(location.search).get('propiedad');
-  var entrada = idDe(location.pathname) !== null || viejo;
+  var viejo = new URLSearchParams(rs()).get('propiedad');
+  var entrada = idDe(rp()) !== null || viejo;
   if (entrada) {
     var intentos = 0, iv = setInterval(function () {
       intentos++;
       if (window.__loadDone && typeof P !== 'undefined') {
         clearInterval(iv);
-        if (viejo && idDe(location.pathname) === null) { // convierte ?propiedad=12 en la URL nueva
+        if (viejo && idDe(rp()) === null) { // convierte ?propiedad=12 en la URL nueva
           var p = P.find(function (x) { return x.id === +viejo; });
           if (p) { history.replaceState(null, '', pathOf(p)); } else { history.replaceState(null, '', BASE); return; }
         }

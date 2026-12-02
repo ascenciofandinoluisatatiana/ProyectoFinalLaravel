@@ -1,7 +1,8 @@
 /* ============================================================================
    UMBRAL · Ocultar la ruta de la barra de direcciones
    Nginx lo añade a cada página HTML (sub_filter). En la barra solo se ve el dominio.
-   - Invitado (/inmuebles...) NO se oculta: su dirección se queda visible.
+   - Todas las páginas se ocultan (también el portal del invitado, la landing y los paneles).
+   - La dirección sola ("/") abre el portal del invitado (/inmuebles). Quien está en la app instalada pasa por modo-app.js.
    - La ruta real se guarda dentro de cada entrada del historial del navegador (history.state) y en sessionStorage.
      Si se recarga (F5 / Ctrl+Shift+R) o se usan los botones atrás / adelante, el navegador pide "/" y este script
      devuelve a la sección correspondiente (la sesión no se pierde).
@@ -12,12 +13,6 @@
 
     var CLAVE = 'umbral-ruta';
     var ruta = location.pathname;
-
-    // Landing (/index.html): se deja visible, así al recargar (F5) vuelve a la landing y no al portal del invitado
-    if (ruta === '/index.html') { guardar(null); return; }
-
-    // Invitado: se deja visible
-    if (/^\/(inmuebles|invitado)(\/|$)/.test(ruta)) return;
 
     function leer() { try { return sessionStorage.getItem(CLAVE); } catch (e) { return null; } }
     function guardar(valor) {
@@ -44,7 +39,9 @@
         guardar(null);
         // Quien escribe la dirección sola (sin ?auth=, ?login=, #...) llega directo al portal del invitado.
         // La landing sigue en /index.html (a ella lleva el botón "Salir").
-        if (!location.search && !location.hash) { location.replace('/inmuebles'); return; }
+        var instalada = false;
+        try { instalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { }
+        if (!instalada && !location.search && !location.hash) { location.replace('/inmuebles'); return; }
         return;
     }
 

@@ -462,7 +462,8 @@
                 mostrarPanel('login');
                 abrirModal();
                 // Limpiar el parámetro de la URL sin recargar la página
-                var url = new URL(window.location.href);
+                var R = window.UMBRAL_RUTA;
+                var url = new URL(R ? R.pathname + R.search + R.hash : window.location.href, window.location.origin);
                 url.searchParams.delete('login');
                 window.history.replaceState({}, '', url.toString());
             }, 300);

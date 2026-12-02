@@ -8,7 +8,7 @@ if (datosUsuario) {
 }
 
 if (!u && !esInvitado) {
-    window.location.href = 'index.html';   // sin sesión, de vuelta al inicio
+    window.location.href = '/index.html';   // sin sesión, de vuelta al inicio
 }
 
 // Pinta los textos que dependen de la sesión, en el idioma actual
@@ -40,5 +40,5 @@ document.getElementById('salir').addEventListener('click', function () {
     localStorage.removeItem('umbral-usuario');
     sessionStorage.removeItem('umbral-usuario');
     sessionStorage.removeItem('umbral-invitado');
-    window.location.href = 'index.html';
+    window.location.href = '/index.html';
 });

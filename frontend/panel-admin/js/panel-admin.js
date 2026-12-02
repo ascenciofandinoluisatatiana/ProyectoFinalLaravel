@@ -435,6 +435,6 @@
 
     // Animaciones y transiciones de todas las páginas del panel (archivo aparte: js/animaciones.js)
     var animaciones = document.createElement('script');
-    animaciones.src = 'js/animaciones.js';
+    animaciones.src = '/panel-admin/js/animaciones.js';
     document.head.appendChild(animaciones);
 })();

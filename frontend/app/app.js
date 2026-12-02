@@ -374,7 +374,7 @@
 
   construirIdiomas(); pintar();
   // ?p=acceso: se abre directo en "cómo continuar" (así la flecha de atrás del login vuelve ahí)
-  var abrirEn = /[?&]p=(idioma|acceso)\b/.exec(location.search);
+  var abrirEn = /[?&]p=(idioma|acceso)\b/.exec((window.UMBRAL_RUTA || location).search);
   ir(abrirEn ? abrirEn[1] : 'inicio', false);
 
   if ('serviceWorker' in navigator) {

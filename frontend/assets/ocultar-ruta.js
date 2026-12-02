@@ -1,6 +1,6 @@
 /* ============================================================================
    UMBRAL · Ocultar la ruta de la barra de direcciones
-   Nginx lo añade a cada página HTML (sub_filter). En la barra solo se ve el dominio.
+   Nginx lo añade al PRINCIPIO de cada página HTML (sub_filter), antes que cualquier otro script. En la barra solo se ve el dominio.
    - Todas las páginas se ocultan (también el portal del invitado, la landing y los paneles).
    - La dirección sola ("/") abre el portal del invitado (/inmuebles). Quien está en la app instalada pasa por modo-app.js.
    - La ruta real se guarda dentro de cada entrada del historial del navegador (history.state) y en sessionStorage.
@@ -93,14 +93,14 @@
     Buscador.prototype = BuscadorOriginal.prototype;
     window.URLSearchParams = Buscador;
 
-    // Se esconde cuando termina de leerse la página (así los archivos con ruta relativa ya cargaron)
+    // Se esconde al instante (este script es lo primero que carga la página).
+    // Todas las páginas llaman a sus archivos con ruta que empieza por "/", así que no dependen de la dirección de la barra.
     function esconder() {
         if (oculto) return;
         oculto = true;
         try { original.replaceState.call(history, conRuta(history.state), '', '/'); } catch (e) { }
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', esconder);
-    else esconder();
+    esconder();
 
     // Atrás / adelante dentro de la misma página (pestañas, filtros): se actualiza la ruta real
     window.addEventListener('popstate', function (e) {

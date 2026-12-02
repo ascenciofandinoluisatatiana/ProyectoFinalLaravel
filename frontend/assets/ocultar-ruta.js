@@ -13,6 +13,9 @@
     var CLAVE = 'umbral-ruta';
     var ruta = location.pathname;
 
+    // Landing (/index.html): se deja visible, así al recargar (F5) vuelve a la landing y no al portal del invitado
+    if (ruta === '/index.html') { guardar(null); return; }
+
     // Invitado: se deja visible
     if (/^\/(inmuebles|invitado)(\/|$)/.test(ruta)) return;
 
@@ -38,14 +41,10 @@
             location.replace(destino);
             return;
         }
-        guardar(null);   // entraron al inicio a propósito
-        return;
-    }
-
-    // /index.html → se ve solo el dominio (conserva ?login=1 y similares)
-    if (ruta === '/index.html') {
         guardar(null);
-        try { history.replaceState(history.state, '', '/' + location.search + location.hash); } catch (e) { }
+        // Quien escribe la dirección sola (sin ?auth=, ?login=, #...) llega directo al portal del invitado.
+        // La landing sigue en /index.html (a ella lleva el botón "Salir").
+        if (!location.search && !location.hash) { location.replace('/inmuebles'); return; }
         return;
     }
 

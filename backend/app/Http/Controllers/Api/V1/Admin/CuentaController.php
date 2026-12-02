@@ -78,6 +78,8 @@ class CuentaController extends Controller
         $usuario->password = $datos['password'];
         $usuario->save();
 
+        \App\Services\AvisosCuenta::anotarClave($request, $usuario, 'Cambió su contraseña desde su perfil');
+
         return response()->json(['mensaje' => 'Contraseña actualizada correctamente.']);
     }
 

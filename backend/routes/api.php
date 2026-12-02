@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\Agente\VentaController as AgenteVentaController;
 use App\Http\Controllers\Api\V1\Inmobiliaria\NotificacionController as InmobiliariaNotificacionController;
 use App\Http\Controllers\Api\V1\Inmobiliaria\VentaController as InmobiliariaVentaController;
 use App\Http\Controllers\Api\V1\Admin\ReporteController;
+use App\Http\Controllers\Api\V1\CorreoRespaldoController;
 use App\Http\Controllers\Api\V1\Vendedor\MembresiaController as VendedorMembresiaController;
 use App\Http\Controllers\Api\V1\Vendedor\NotificacionController as VendedorNotificacionController;
 
@@ -107,6 +108,8 @@ Route::prefix('v1/admin')->middleware(['web', 'admin.api'])->group(function () {
     Route::get('perfil', [CuentaController::class, 'perfil']);
     Route::put('perfil', [CuentaController::class, 'actualizarPerfil']);
     Route::post('perfil/avatar', [CuentaController::class, 'actualizarAvatar']);
+    Route::get('cuenta/respaldo', [CorreoRespaldoController::class, 'ver']);
+    Route::post('cuenta/respaldo', [CorreoRespaldoController::class, 'guardar'])->middleware('throttle:6,1');
     Route::post('logout', [CuentaController::class, 'salir']);
 
     // Panel principal: cifras y gráficas del dashboard
@@ -253,6 +256,8 @@ Route::prefix('v1/inmobiliaria')->middleware('web')->group(function () {
         Route::get('perfil', [InmobiliariaPerfilController::class, 'show']);
         Route::post('perfil', [InmobiliariaPerfilController::class, 'update']);
         Route::post('perfil/clave', [InmobiliariaPerfilController::class, 'cambiarClave']);
+        Route::get('cuenta/respaldo', [CorreoRespaldoController::class, 'ver']);
+        Route::post('cuenta/respaldo', [CorreoRespaldoController::class, 'guardar'])->middleware('throttle:6,1');
     });
 });
 
@@ -267,6 +272,8 @@ Route::prefix('v1/vendedor')->middleware('web')->group(function () {
         Route::get('perfil', [VendedorPerfilController::class, 'show']);
         Route::put('perfil', [VendedorPerfilController::class, 'update']);
         Route::post('perfil/clave', [VendedorPerfilController::class, 'cambiarClave'])->middleware('throttle:5,1');
+        Route::get('cuenta/respaldo', [CorreoRespaldoController::class, 'ver']);
+        Route::post('cuenta/respaldo', [CorreoRespaldoController::class, 'guardar'])->middleware('throttle:6,1');
         Route::get('propiedades', [VendedorPropiedadController::class, 'index']);
         Route::post('propiedades', [VendedorPropiedadController::class, 'store']);
         Route::post('propiedades/{id}', [VendedorPropiedadController::class, 'update'])->whereNumber('id');
@@ -327,6 +334,8 @@ Route::prefix('v1/agente')->middleware('web')->group(function () {
 
         Route::put('perfil', [AgentePerfilController::class, 'update']);
         Route::post('perfil/clave', [AgentePerfilController::class, 'cambiarClave']);
+        Route::get('cuenta/respaldo', [CorreoRespaldoController::class, 'ver']);
+        Route::post('cuenta/respaldo', [CorreoRespaldoController::class, 'guardar'])->middleware('throttle:6,1');
     });
 });
 

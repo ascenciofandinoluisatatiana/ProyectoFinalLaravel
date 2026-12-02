@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Api\V1\Inmobiliaria;
 
 use App\Models\Lead;
+use App\Services\CorreoCuentaService;
 use App\Models\Propiedad;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Visita;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class AgenteController extends BaseInmobiliariaController
 {
@@ -44,6 +47,7 @@ class AgenteController extends BaseInmobiliariaController
         $datos = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'correo_respaldo' => ['required', 'email', 'max:255', 'different:email'],
             'telefono' => ['required', 'string', 'max:20'],
             'tipo_documento' => ['required', Rule::in(['CC'])],
             'numero_documento' => [
@@ -53,6 +57,9 @@ class AgenteController extends BaseInmobiliariaController
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [
             'email.unique' => 'Ya existe una cuenta con ese correo.',
+            'correo_respaldo.required' => 'Escribe el correo de respaldo del agente.',
+            'correo_respaldo.email' => 'Escribe un correo de respaldo válido.',
+            'correo_respaldo.different' => 'El correo de respaldo debe ser distinto del correo del agente.',
             'numero_documento.unique' => 'Ya existe una cuenta con ese documento.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
         ]);
@@ -62,6 +69,7 @@ class AgenteController extends BaseInmobiliariaController
             'email' => $datos['email'],
             'password' => $datos['password'],
             'telefono' => $datos['telefono'],
+            'correo_respaldo' => $datos['correo_respaldo'],
             'tipo_documento' => $datos['tipo_documento'],
             'numero_documento' => $datos['numero_documento'],
             'role_id' => Role::where('nombre', 'agente')->value('id'),
@@ -79,11 +87,93 @@ class AgenteController extends BaseInmobiliariaController
         $datos = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'telefono' => ['required', 'string', 'max:20'],
+            // Si no viene (o viene igual), el correo principal no cambia
+            'email' => ['sometimes', 'required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($agente->id)],
+            // Vacío = no se cambia. Si viene, debe ser un correo válido.
+            'correo_respaldo' => ['nullable', 'email', 'max:255'],
+        ], [
+            'email.required' => 'Escribe el correo del agente.',
+            'email.email' => 'Escribe un correo válido para el agente.',
+            'email.unique' => 'Ya existe una cuenta con ese correo.',
+            'correo_respaldo.email' => 'Escribe un correo de respaldo válido.',
         ]);
 
-        $agente->update($datos);
+        $emailAnterior = $agente->email;
+        $emailNuevo = filled($datos['email'] ?? null) ? $datos['email'] : $emailAnterior;
+        $cambioEmail = strcasecmp($emailNuevo, $emailAnterior) !== 0;
 
-        return response()->json(['message' => 'Datos del agente actualizados.', 'data' => $this->formato($agente)]);
+        $respaldoNuevo = filled($datos['correo_respaldo'] ?? null) ? $datos['correo_respaldo'] : null;
+        $habia = filled($agente->correo_respaldo);
+        $cambioRespaldo = $respaldoNuevo !== null && strcasecmp($respaldoNuevo, (string) $agente->correo_respaldo) !== 0;
+
+        // El correo principal y el de respaldo nunca pueden ser el mismo
+        $respaldoFinal = $cambioRespaldo ? $respaldoNuevo : $agente->correo_respaldo;
+        if (filled($respaldoFinal) && strcasecmp($respaldoFinal, $emailNuevo) === 0) {
+            throw ValidationException::withMessages([
+                'correo_respaldo' => 'El correo de respaldo debe ser distinto del correo del agente.',
+            ]);
+        }
+
+        $agente->name = $datos['name'];
+        $agente->telefono = $datos['telefono'];
+        if ($cambioEmail) {
+            $agente->email = $emailNuevo;
+            $agente->remember_token = Str::random(60);
+        }
+        if ($cambioRespaldo) {
+            $agente->correo_respaldo = $respaldoNuevo;
+        }
+        $agente->save();
+
+        $mensaje = 'Datos del agente actualizados.';
+
+        if ($cambioEmail) {
+            $this->anotarEvento($request, $agente, 'correo_cambiado', 'La inmobiliaria cambió el correo principal del agente (de ' . $emailAnterior . ' a ' . $emailNuevo . ')');
+            \App\Services\AvisosCuenta::correoPrincipal($agente, $request->user());
+
+            // Aviso al correo anterior y enlace al correo nuevo para que el agente elija su propia contraseña.
+            // Si algún correo no sale, el cambio ya quedó hecho: el aviso nunca lo deshace.
+            try {
+                CorreoCuentaService::correoPrincipalCambiado($agente, $emailAnterior);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+            $enlace = false;
+            try {
+                $enlace = \App\Http\Controllers\Api\V1\RecuperarClaveController::enviarEnlace($agente, $request, 'enlace_enviado_inmobiliaria', 'Enviado por la inmobiliaria al cambiar el correo');
+            } catch (\Throwable $e) {
+                report($e);
+            }
+            $mensaje = $enlace
+                ? 'Datos actualizados. Enviamos a ' . $emailNuevo . ' un enlace para que el agente elija su contraseña.'
+                : 'Datos actualizados, pero no pudimos enviar el enlace a ' . $emailNuevo . '. Revisa que el correo esté bien escrito.';
+        }
+
+        if ($cambioRespaldo) {
+            $this->anotarEvento($request, $agente, 'respaldo_actualizado', ($habia ? 'La inmobiliaria cambió' : 'La inmobiliaria agregó') . ' el correo de respaldo del agente');
+            \App\Services\AvisosCuenta::respaldo($agente, $habia, $request->user());
+
+            try {
+                CorreoCuentaService::respaldoActualizado($agente, $respaldoNuevo);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json(['message' => $mensaje, 'data' => $this->formato($agente)]);
+    }
+
+    /** Deja anotado en eventos_seguridad lo que hizo la inmobiliaria sobre la cuenta del agente (lo lee Movimientos). */
+    private function anotarEvento(Request $request, User $agente, string $tipo, string $detalle): void
+    {
+        DB::table('eventos_seguridad')->insert([
+            'user_id'     => $agente->id,
+            'tipo'        => $tipo,
+            'ip'          => $request->ip(),
+            'dispositivo' => mb_substr((string) $request->userAgent(), 0, 150),
+            'fecha'       => now(),
+            'detalle'     => mb_substr($detalle, 0, 250),
+        ]);
     }
 
     public function clave(Request $request, $id): JsonResponse
@@ -101,6 +191,9 @@ class AgenteController extends BaseInmobiliariaController
             'intentos_fallidos' => 0,
             'bloqueado_hasta' => null,
         ])->save();
+
+        \App\Services\AvisosCuenta::anotarClave($request, $agente, 'La inmobiliaria restableció la contraseña del agente');
+        \App\Services\AvisosCuenta::clave($agente, $request->user());
 
         return response()->json(['message' => 'Contraseña de ' . $agente->name . ' restablecida. Compártela con el agente.']);
     }
@@ -136,6 +229,7 @@ class AgenteController extends BaseInmobiliariaController
             'tipo_documento' => $a->tipo_documento,
             'numero_documento' => $a->numero_documento,
             'estado' => $a->estado,
+            'respaldo' => $a->correo_respaldo,
             'desde' => $a->created_at?->toDateString(),
         ];
     }

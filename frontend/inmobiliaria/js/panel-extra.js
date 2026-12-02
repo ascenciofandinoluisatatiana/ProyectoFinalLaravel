@@ -83,7 +83,7 @@
         });
     }
     var TIPOS_NOTIF = [['contacto', 'Contactos'], ['visita', 'Visitas'], ['propiedad', 'Propiedades'], ['pago', 'Pagos'],
-        ['plan', 'Planes'], ['comision', 'Comisiones'], ['cierre', 'Cierres'], ['vencimiento', 'Vencimientos']];
+        ['plan', 'Planes'], ['comision', 'Comisiones'], ['cierre', 'Cierres'], ['vencimiento', 'Vencimientos'], ['cuenta', 'Cuenta']];
 
     function historialNotificaciones() {
         var v = document.getElementById('i-notifs');

@@ -238,6 +238,17 @@
         return '';
     }
 
+    // Correo de respaldo: obligatorio, válido y distinto del correo principal
+    function reglaRespaldo(v) {
+        v = v.trim();
+        if (!v) return tx('val.respaldo_vacio', 'Escribe tu correo de respaldo.');
+        if (v.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return window.t('msg.correo');
+        if (v.toLowerCase() === document.getElementById('reg-correo').value.trim().toLowerCase()) {
+            return tx('val.respaldo_igual', 'Debe ser distinto de tu correo principal.');
+        }
+        return '';
+    }
+
     // Celular colombiano: 10 dígitos que empiezan por 3 (acepta +57 y espacios)
     function reglaTelefono(v) {
         var d = soloDigitos(v);
@@ -269,6 +280,7 @@
         { id: 'reg-doc-persona',    regla: reglaDocumento('reg-doc-persona'), solo: 'persona' },
         { id: 'reg-doc-inmo',       regla: reglaDocumento('reg-doc-inmo'),    solo: 'inmobiliaria' },
         { id: 'reg-correo',        regla: reglaCorreo,        solo: null },
+        { id: 'reg-respaldo',      regla: reglaRespaldo,      solo: null },
         { id: 'reg-telefono',      regla: reglaTelefono,      solo: null },
         { id: 'reg-clave',         regla: reglaClave,         solo: null },
         { id: 'reg-clave2',        regla: reglaClave2,        solo: null }
@@ -354,6 +366,7 @@
         var campos = {
             tipo_cuenta: tipoCuenta,
             email: document.getElementById('reg-correo').value.trim(),
+            correo_respaldo: document.getElementById('reg-respaldo').value.trim(),
             telefono: document.getElementById('reg-telefono').value.trim(),
             password: document.getElementById('reg-clave').value,
             password_confirmation: document.getElementById('reg-clave2').value,
@@ -402,6 +415,7 @@
                     var algunoEnPantalla = false;
                     var enPantalla = {
                         email: 'reg-correo',
+                        correo_respaldo: 'reg-respaldo',
                         telefono: 'reg-telefono',
                         password: 'reg-clave',
                         numero_documento: tipoCuenta === 'persona' ? 'reg-numero-doc' : 'reg-nit',

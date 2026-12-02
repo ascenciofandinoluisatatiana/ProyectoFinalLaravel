@@ -190,6 +190,9 @@
 
     function limpiarFormulario() {
         formulario.reset();
+        // El correo de respaldo se pide al crear la cuenta; después cada persona lo cambia desde su perfil
+        var gr = document.getElementById('grupo-respaldo');
+        if (gr) gr.classList.toggle('hidden', usuarioEditando !== null);
         formulario.querySelectorAll('.error-campo').forEach(function (p) { p.classList.add('hidden'); });
     }
 
@@ -243,7 +246,7 @@
 
     function mostrarErrores(errores) {
         formulario.querySelectorAll('.error-campo').forEach(function (p) { p.classList.add('hidden'); });
-        var mapa = { name: 'campo-nombre', email: 'campo-correo', role_id: 'campo-rol', estado: 'campo-estado', password: 'campo-clave', publicaciones_gratis: 'campo-gratis' };
+        var mapa = { name: 'campo-nombre', email: 'campo-correo', correo_respaldo: 'campo-respaldo', role_id: 'campo-rol', estado: 'campo-estado', password: 'campo-clave', publicaciones_gratis: 'campo-gratis' };
         Object.keys(errores || {}).forEach(function (campo) {
             var control = document.getElementById(mapa[campo]);
             if (!control) return;
@@ -264,6 +267,7 @@
             estado: document.getElementById('campo-estado').value,
             password: document.getElementById('campo-clave').value
         };
+        if (creando) cuerpo.correo_respaldo = document.getElementById('campo-respaldo').value.trim();
         // Vacío: al crear, la cuenta recibe el número general; al editar, no se cambia
         var gratis = document.getElementById('campo-gratis').value;
         if (creando && gratis !== '') cuerpo.publicaciones_gratis = gratis;

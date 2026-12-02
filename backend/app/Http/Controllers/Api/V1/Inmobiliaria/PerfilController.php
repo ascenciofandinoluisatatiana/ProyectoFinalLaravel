@@ -77,6 +77,9 @@ class PerfilController extends BaseInmobiliariaController
         $usuario->password = $datos['password'];
         $usuario->save();
 
+        \App\Services\AvisosCuenta::anotarClave($request, $usuario, 'Cambió su contraseña desde su perfil');
+        \App\Services\AvisosCuenta::clave($usuario, $usuario);
+
         return response()->json(['message' => 'Contraseña actualizada.']);
     }
 

@@ -88,6 +88,37 @@ class CorreoCuentaService
         return $enviados;
     }
 
+    /**
+     * Avisa que se agregó o cambió el correo de respaldo: al correo principal (por si no fue la persona)
+     * y al correo de respaldo nuevo (para que sepa para qué sirve).
+     */
+    public static function respaldoActualizado(User $usuario, string $respaldoNuevo): void
+    {
+        $textoPrincipal = "Hola {$usuario->name},\n\n"
+            . "El correo de respaldo de tu cuenta en UMBRAL ahora es {$respaldoNuevo}.\n\n"
+            . "Sirve para recuperar tu correo si algún día lo olvidas o pierdes el acceso.\n\n"
+            . "Si no fuiste tú, entra a tu cuenta y cambia tu contraseña de inmediato: "
+            . "en el inicio de sesión usa la opción \"¿Olvidaste tu contraseña?\".\n";
+        self::enviar($usuario, 'respaldo_actualizado', 'Cambió el correo de respaldo de tu cuenta de UMBRAL', $textoPrincipal);
+
+        $textoRespaldo = "Hola,\n\n"
+            . "Este correo se registró como correo de respaldo de una cuenta en UMBRAL.\n\n"
+            . "Si algún día la persona olvida su correo principal, le mandaremos aquí cuál es.\n"
+            . "Si no esperabas este mensaje, puedes ignorarlo.\n";
+        self::enviar($usuario, 'respaldo_agregado', 'Este correo es el respaldo de una cuenta de UMBRAL', $textoRespaldo, $respaldoNuevo);
+    }
+
+    /** Aviso al correo ANTERIOR: el correo principal de la cuenta cambió (por si no fue la persona). */
+    public static function correoPrincipalCambiado(User $usuario, string $correoAnterior): void
+    {
+        $texto = "Hola {$usuario->name},\n\n"
+            . "El correo principal de tu cuenta en UMBRAL cambió: ahora es {$usuario->email}.\n\n"
+            . "Lo cambió tu inmobiliaria. En el correo nuevo enviamos un enlace para que elijas tu propia contraseña.\n\n"
+            . "Si no lo esperabas, habla con tu inmobiliaria o con soporte de UMBRAL.\n";
+
+        self::enviar($usuario, 'correo_principal_cambiado', 'Cambió el correo de tu cuenta de UMBRAL', $texto, $correoAnterior);
+    }
+
     public static function creada(User $usuario): bool
     {
         $texto = "Hola {$usuario->name},\n\n"
@@ -147,14 +178,15 @@ class CorreoCuentaService
     }
 
     /** Envía el correo y lo anota en registro_correo. Devuelve false si no salió. */
-    private static function enviar(User $usuario, string $plantilla, string $asunto, string $texto): bool
+    private static function enviar(User $usuario, string $plantilla, string $asunto, string $texto, ?string $destino = null): bool
     {
+        $destino = $destino ?: $usuario->email;
         $estado = 'enviado';
         $error = null;
 
         try {
-            Mail::raw($texto, function ($mensaje) use ($usuario, $asunto) {
-                $mensaje->to($usuario->email)->subject($asunto);
+            Mail::raw($texto, function ($mensaje) use ($destino, $asunto) {
+                $mensaje->to($destino)->subject($asunto);
             });
         } catch (\Throwable $e) {
             $estado = 'fallido';
@@ -169,7 +201,7 @@ class CorreoCuentaService
         try {
             DB::table('registro_correo')->insert([
                 'user_id'      => $usuario->id,
-                'destinatario' => mb_substr($usuario->email, 0, 150),
+                'destinatario' => mb_substr($destino, 0, 150),
                 'plantilla'    => $plantilla,
                 'estado'       => $estado,
                 'error'        => $error,

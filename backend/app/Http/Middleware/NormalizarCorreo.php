@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Pasa a minúsculas y sin espacios el correo que llega en cualquier formulario o consulta
- * (campos «email» y «correo»). Así «Ana@Correo.com» y «ana@correo.com» son la misma cuenta
+ * (campos «email», «correo» y «correo_respaldo»). Así «Ana@Correo.com» y «ana@correo.com» son la misma cuenta
  * en el registro, el ingreso, la recuperación de clave y las validaciones de correo único.
  */
 class NormalizarCorreo
@@ -20,7 +20,7 @@ class NormalizarCorreo
             return $next($request);
         }
 
-        foreach (['email', 'correo'] as $campo) {
+        foreach (['email', 'correo', 'correo_respaldo'] as $campo) {
             $valor = $request->input($campo);
 
             if (is_string($valor)) {

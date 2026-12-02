@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 class NotificacionController extends BaseInmobiliariaController
 {
-    public const TIPOS = ['contacto', 'visita', 'propiedad', 'pago', 'plan', 'comision', 'cierre', 'vencimiento'];
+    public const TIPOS = ['contacto', 'visita', 'propiedad', 'pago', 'plan', 'comision', 'cierre', 'vencimiento', 'cuenta'];
 
     public function index(Request $request, NotificacionGuardadaService $notificaciones): JsonResponse
     {

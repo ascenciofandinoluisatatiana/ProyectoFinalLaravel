@@ -5,7 +5,7 @@
       if (window.UmbralActividad) UmbralActividad.verPublicacion(id);
       const d = (p.desc || '').trim(), fotos = p.fotos || []; $('#detailBody').innerHTML = `
   <div class="mhero" style="${fotos.length ? '' : imgStyle(p)}">${fotos.length ? carouselHTML(fotos) : icon(p)}    <div class="badges"><span class="b ${rent ? 'b-rent' : 'b-sale'}">${t(rent ? 'rental' : 'sale')}</span>
-    ${p.ver ? `<span class="b b-ver"><i class="fa-solid fa-circle-check"></i>${t('verified')}</span>` : ''}</div></div>
+    ${p.ver ? `<span class="b b-ver"><i class="fa-solid fa-circle-check"></i>${t('verified')}</span>` : ''}${p.paga ? `<span class="b b-dest" title="${t('featured_tip')}"><i class="fa-solid fa-star"></i>${t('featured')}</span>` : ''}</div></div>
   ${RV.tabsHTML()}
   <div class="dpanel" id="panelInfo" role="tabpanel" aria-labelledby="tabInfo"><div class="mcols"><div>
     <div class="price" style="font-size:30px">${cop(p.price)}${rent ? `<small> ${t('per_month')}</small>` : ''}</div>

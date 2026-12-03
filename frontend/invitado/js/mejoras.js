@@ -39,9 +39,10 @@
       return '<button type="button" class="sh ' + cls + '" data-share="' + k + '" data-sid="' + p.id +
         '" aria-label="' + L(k) + '" title="' + L(k) + '"><i class="' + ic + '"></i></button>';
     };
-    return '<article class="pcard" style="--i:' + (i || 0) + '">' +
+    return '<article class="pcard' + (p.paga ? ' is-dest' : '') + '" style="--i:' + (i || 0) + '">' +
       '<div class="pimg" style="' + imgStyle(p) + '" data-open="' + p.id + '">' + icon(p) +
       '<div class="badges"><span class="b ' + (rent ? 'b-rent' : 'b-sale') + '">' + t(rent ? 'rental' : 'sale') + '</span>' +
+      (p.paga ? '<span class="b b-dest" title="' + t('featured_tip') + '"><i class="fa-solid fa-star"></i>' + t('featured') + '</span>' : '') +
       (esNuevo(p) ? '<span class="b b-new"><i class="fa-solid fa-bolt"></i>' + L('nuevo') + '</span>' : '') +
       (p.ver ? '<span class="ver-pill" title="' + t('verified') + '"><i class="fa-solid fa-circle-check"></i>' + t('verified') + '</span>' : '') + '</div>' +
       '<button type="button" class="fav ' + (fav ? 'on' : '') + '" data-fav="' + p.id + '" aria-pressed="' + fav + '" aria-label="' + L(fav ? 'favDel' : 'favAdd') + '">' +

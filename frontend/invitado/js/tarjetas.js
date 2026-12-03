@@ -1,9 +1,9 @@
     /* ============ render ============ */
     function card(p, i) {
       const s = SELLERS[p.seller], rent = p.op === 'arriendo', fav = favs.includes(p.id);
-      return `<article class="pcard" style="--i:${i || 0}">
+      return `<article class="pcard${p.paga ? ' is-dest' : ''}" style="--i:${i || 0}">
     <div class="pimg" style="${imgStyle(p)}" data-open="${p.id}">${icon(p)}
-      <div class="badges"><span class="b ${rent ? 'b-rent' : 'b-sale'}">${t(rent ? 'rental' : 'sale')}</span>
+      <div class="badges"><span class="b ${rent ? 'b-rent' : 'b-sale'}">${t(rent ? 'rental' : 'sale')}</span>${p.paga ? `<span class="b b-dest" title="${t('featured_tip')}"><i class="fa-solid fa-star"></i>${t('featured')}</span>` : ''}
       ${p.ver ? `<span class="b b-ver"><i class="fa-solid fa-circle-check"></i>${t('verified')}</span>` : ''}</div>
       <button class="fav ${fav ? 'on' : ''}" data-fav="${p.id}"><i class="${fav ? 'fa-solid' : 'fa-regular'} fa-heart"></i></button>
     </div>

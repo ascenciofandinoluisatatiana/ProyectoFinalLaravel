@@ -21,6 +21,7 @@
         recuperacion_solicitada: { texto: 'Pidió recuperar su contraseña',    color: 'amber' },
         respaldo_actualizado:    { texto: 'Cambió su correo de respaldo',     color: 'violet' },
         clave_restablecida:      { texto: 'Cambió su contraseña',             color: 'emerald' },
+        correo_olvidado:         { texto: 'Pidió recordar su correo',          color: 'violet' },
         correo_cambiado:         { texto: 'Cambió su correo principal',       color: 'violet' },
         clave_cambiada:          { texto: 'Cambió su contraseña',             color: 'violet' },
         enlace_enviado_admin:    { texto: 'Se le envió enlace de contraseña', color: 'violet' },

@@ -131,6 +131,7 @@
   "login.ver_clave": "显示或隐藏密码",
   "login.recordarme": "记住我",
   "login.olvido": "忘记密码？",
+  "login.olvido_correo": "忘记邮箱了？",
   "login.entrar": "登录",
   "login.o": "或",
   "login.invitado": "以访客身份浏览",

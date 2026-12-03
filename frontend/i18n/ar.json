@@ -131,6 +131,7 @@
   "login.ver_clave": "إظهار أو إخفاء كلمة المرور",
   "login.recordarme": "تذكّرني",
   "login.olvido": "هل نسيت كلمة المرور؟",
+  "login.olvido_correo": "هل نسيت بريدك الإلكتروني؟",
   "login.entrar": "تسجيل الدخول",
   "login.o": "أو",
   "login.invitado": "تصفّح كضيف",

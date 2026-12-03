@@ -134,7 +134,7 @@ class AgenteController extends BaseInmobiliariaController
             // Aviso al correo anterior y enlace al correo nuevo para que el agente elija su propia contraseña.
             // Si algún correo no sale, el cambio ya quedó hecho: el aviso nunca lo deshace.
             try {
-                CorreoCuentaService::correoPrincipalCambiado($agente, $emailAnterior);
+                CorreoCuentaService::correoPrincipalCambiado($agente, $emailAnterior, 'Lo cambió tu inmobiliaria. En el correo nuevo enviamos un enlace para que elijas tu propia contraseña si lo necesitas; tu contraseña actual sigue igual.');
             } catch (\Throwable $e) {
                 report($e);
             }

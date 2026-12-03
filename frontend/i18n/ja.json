@@ -131,6 +131,7 @@
   "login.ver_clave": "パスワードを表示・非表示",
   "login.recordarme": "ログイン状態を保持",
   "login.olvido": "パスワードをお忘れですか？",
+  "login.olvido_correo": "メールアドレスをお忘れですか？",
   "login.entrar": "ログイン",
   "login.o": "または",
   "login.invitado": "ゲストとして見る",

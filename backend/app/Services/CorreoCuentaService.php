@@ -108,15 +108,46 @@ class CorreoCuentaService
         self::enviar($usuario, 'respaldo_agregado', 'Este correo es el respaldo de una cuenta de UMBRAL', $textoRespaldo, $respaldoNuevo);
     }
 
-    /** Aviso al correo ANTERIOR: el correo principal de la cuenta cambió (por si no fue la persona). */
-    public static function correoPrincipalCambiado(User $usuario, string $correoAnterior): void
+    /**
+     * Aviso de que el correo principal cambió. Va al correo ANTERIOR y, si lo tiene, al correo de respaldo,
+     * por si el cambio no lo hizo la persona.
+     */
+    public static function correoPrincipalCambiado(User $usuario, string $correoAnterior, string $queOcurrio): void
     {
         $texto = "Hola {$usuario->name},\n\n"
             . "El correo principal de tu cuenta en UMBRAL cambió: ahora es {$usuario->email}.\n\n"
-            . "Lo cambió tu inmobiliaria. En el correo nuevo enviamos un enlace para que elijas tu propia contraseña.\n\n"
-            . "Si no lo esperabas, habla con tu inmobiliaria o con soporte de UMBRAL.\n";
+            . "{$queOcurrio}\n\n"
+            . "Si no fuiste tú, ponte en contacto de inmediato con soporte de UMBRAL.\n";
 
         self::enviar($usuario, 'correo_principal_cambiado', 'Cambió el correo de tu cuenta de UMBRAL', $texto, $correoAnterior);
+
+        if (filled($usuario->correo_respaldo) && strcasecmp($usuario->correo_respaldo, $correoAnterior) !== 0) {
+            self::enviar($usuario, 'correo_principal_cambiado', 'Cambió el correo de tu cuenta de UMBRAL', $texto, $usuario->correo_respaldo);
+        }
+    }
+
+    /** Código de 6 dígitos para confirmar un cambio de correo. Va a $destino (el correo nuevo o el de respaldo). */
+    public static function codigoCambioCorreo(User $usuario, string $destino, string $codigo, string $paraQue): bool
+    {
+        $texto = "Hola {$usuario->name},\n\n"
+            . "{$paraQue}\n\n"
+            . "Tu código es: {$codigo}\n\n"
+            . 'Vence en ' . CodigosCorreo::MINUTOS . " minutos. No lo compartas con nadie.\n\n"
+            . "Si no lo pediste tú, ignora este mensaje: no se cambiará nada.\n";
+
+        return self::enviar($usuario, 'codigo_cambio_correo', 'Tu código de UMBRAL: ' . $codigo, $texto, $destino);
+    }
+
+    /** "¿Olvidaste tu correo?": se le dice cuál es su correo principal, en su correo de respaldo. */
+    public static function correoPrincipalRecordado(User $usuario): bool
+    {
+        $texto = "Hola {$usuario->name},\n\n"
+            . "Pediste recordar tu correo en UMBRAL. El correo con el que inicias sesión es:\n\n"
+            . "{$usuario->email}\n\n"
+            . 'Entra aquí: ' . self::portal() . "\n\n"
+            . "Si no fuiste tú, ignora este mensaje: nadie puede entrar a tu cuenta solo con este dato.\n";
+
+        return self::enviar($usuario, 'correo_principal_recordado', 'Tu correo de UMBRAL', $texto, $usuario->correo_respaldo);
     }
 
     public static function creada(User $usuario): bool

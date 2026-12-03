@@ -131,6 +131,21 @@
         .aviso-tiempo i { margin-top: 3px; color: var(--oro); }
         .aviso-tiempo strong { color: var(--texto); }
 
+        /* ── Las 3 posibles respuestas ── */
+        .resultados { display: grid; gap: 10px; margin-bottom: 20px; text-align: left; }
+        .resultados h2 { margin: 0 0 2px; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+        .opcion {
+            display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+            border-radius: 16px; border: 1px solid var(--campo-borde); background: var(--campo);
+            font-size: .84rem; line-height: 1.5; color: var(--texto-suave);
+            transition: opacity .3s, border-color .3s;
+        }
+        .opcion i { margin-top: 3px; width: 18px; text-align: center; color: var(--texto-suave); }
+        .opcion strong { display: block; color: var(--texto); font-size: .9rem; }
+        .opcion.activa { border-color: var(--oro); }
+        .opcion.activa i, .opcion.activa strong { color: var(--oro); }
+        .opcion.apagada { opacity: .45; }
+
         .verificando { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 22px; font-size: .8rem; color: var(--texto-suave); }
         .punto { width: 7px; height: 7px; border-radius: 50%; background: var(--oro); animation: parpadeo 1.4s ease-in-out infinite; }
         .punto:nth-child(2) { animation-delay: .2s; }
@@ -211,7 +226,7 @@
             </li>
             <li class="paso-activo">
                 <span class="paso-num">2</span>
-                <span><strong>Revisión por soporte.</strong> El equipo de soporte de UMBRAL verificará tus datos y documentos.</span>
+                <span><strong>Revisión por soporte.</strong> UMBRAL está verificando tus datos y tu documento automáticamente.</span>
             </li>
             <li>
                 <span class="paso-num">3</span>
@@ -223,11 +238,25 @@
             </li>
         </ol>
 
-        <div class="aviso-tiempo">
-            <i class="fa-solid fa-clock"></i>
-            <span><strong>Tiempo estimado:</strong> entre 24 y 48 horas hábiles.
-            Esta pantalla se actualiza sola, no necesitas recargarla.</span>
+        <div class="resultados" aria-label="Posibles resultados de la verificación">
+            <h2>¿Qué puede pasar con tu solicitud?</h2>
+            <div class="opcion activa" id="op-aprobada">
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>Aprobada · en menos de 5 minutos</strong>
+                Si tus datos y tu documento coinciden, tu cuenta se aprueba automáticamente.</span>
+            </div>
+            <div class="opcion" id="op-soporte">
+                <i class="fa-solid fa-user-clock"></i>
+                <span><strong>Revisión por soporte · 24 a 48 horas hábiles</strong>
+                Si no se puede confirmar en 5 minutos, pasa al equipo de soporte para revisarla.</span>
+            </div>
+            <div class="opcion" id="op-rechazada">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <span><strong>Rechazada · de inmediato</strong>
+                Si algo no coincide, te avisamos al instante y te explicamos el motivo.</span>
+            </div>
         </div>
+        <p class="nota-actualiza" style="margin:0 0 16px;font-size:.8rem;color:var(--texto-suave)">Esta pantalla se actualiza sola, no necesitas recargarla.</p>
 
         <!-- Puntos animados que indican que se está verificando -->
         <div class="verificando" id="verificando" aria-live="polite" aria-label="Verificando estado">
@@ -281,7 +310,7 @@
 
 </div>
 
-<script src="/assets/inline/espera.js"></script>
+<script src="/assets/inline/espera.js?v=2"></script>
     <script src="/js/marca-umbral.js?v=1"></script>
 </body>
 </html>

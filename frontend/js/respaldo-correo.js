@@ -35,14 +35,14 @@
         return m ? decodeURIComponent(m[1]) : '';
     }
 
-    async function pedir(metodo, cuerpo) {
+    async function pedir(metodo, cuerpo, url) {
         var cabeceras = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
         if (metodo !== 'GET') {
             cabeceras['Content-Type'] = 'application/json';
             var xsrf = leerCookie('XSRF-TOKEN');
             if (xsrf) cabeceras['X-XSRF-TOKEN'] = xsrf;
         }
-        var r = await fetch(URL_API, {
+        var r = await fetch(url || URL_API, {
             method: metodo,
             credentials: 'same-origin',
             headers: cabeceras,
@@ -110,6 +110,7 @@
             '.rc-pie{grid-column:1/-1;display:flex;justify-content:flex-end}' +
             '.rc-card button{padding:11px 22px;border-radius:999px;border:0;background:linear-gradient(100deg,#7e22ce,#9333ea);color:#fff;font:700 .9rem/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(126,34,206,.28);transition:transform .15s,filter .15s}' +
             '.rc-card button:hover{filter:brightness(1.08);transform:translateY(-1px)}' +
+            '.rc-card button.rc-volver{background:none;box-shadow:none;color:' + acento + ';border:1px solid ' + borde + ';margin-right:10px}' +
             '.rc-card button[disabled]{opacity:.6;cursor:wait;transform:none}' +
             '.rc-card [hidden]{display:none!important}' +
             '@media (max-width:640px){.rc-card{padding:18px}.rc-card form{grid-template-columns:minmax(0,1fr)}.rc-cab{flex-wrap:wrap}.rc-pie button{width:100%}}';
@@ -271,6 +272,104 @@
         });
 
         sitio.appendChild(tarjeta);
+        pintarCorreoPrincipal();
+    }
+
+    /* ---------- Tarjeta "Correo principal" (administrador, inmobiliaria y vendedor; el agente lo cambia su inmobiliaria) ---------- */
+    function pintarCorreoPrincipal() {
+        var sitio = document.getElementById('respaldo-correo');
+        if (!sitio || !estado || seccion === 'agente' || document.getElementById('rc-principal')) return;
+        estilos();
+
+        var URL_SOLICITAR = base + '/cuenta/correo/solicitar';
+        var URL_CONFIRMAR = base + '/cuenta/correo/confirmar';
+
+        var tarjeta = document.createElement('section');
+        tarjeta.id = 'rc-principal';
+        tarjeta.className = 'rc-card';
+        tarjeta.setAttribute('aria-labelledby', 'rc-principal-titulo');
+        tarjeta.innerHTML =
+            '<div class="rc-cab">' +
+              '<span class="rc-ico">' + ICONO_SOBRE + '</span>' +
+              '<div class="rc-tit"><h2 id="rc-principal-titulo">Correo principal</h2>' +
+              '<p class="rc-sub">Es el correo con el que inicias sesión. Para cambiarlo escribe el correo nuevo y tu contraseña: te enviamos un código a ese correo. Tu contraseña no cambia.</p></div>' +
+            '</div>' +
+            '<div class="rc-actual">' + ICONO_SOBRE + '<div><small>Tu correo principal actual</small><span></span></div></div>' +
+            '<form class="rc-paso1" novalidate autocomplete="off">' +
+              '<div><label for="rc-nuevo-correo">Correo nuevo</label><input id="rc-nuevo-correo" name="principal_nuevo" type="text" inputmode="email" maxlength="150" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="nuevo@correo.com"></div>' +
+              '<div><label for="rc-nuevo-clave">Tu contraseña (para confirmar)</label><input id="rc-nuevo-clave" name="principal_clave" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore></div>' +
+              '<p class="rc-error" role="alert" hidden></p>' +
+              '<div class="rc-pie"><button type="submit">Enviar código</button></div>' +
+            '</form>' +
+            '<form class="rc-paso2" novalidate autocomplete="off" hidden>' +
+              '<p class="rc-ok rc-aviso-codigo" role="status"></p>' +
+              '<div><label for="rc-codigo">Código de 6 dígitos</label><input id="rc-codigo" name="principal_codigo" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>' +
+              '<p class="rc-error" role="alert" hidden></p>' +
+              '<div class="rc-pie"><button type="button" class="rc-volver">Usar otro correo</button><button type="submit">Confirmar cambio</button></div>' +
+            '</form>' +
+            '<p class="rc-ok rc-final" role="status" hidden></p>';
+
+        tarjeta.querySelector('.rc-actual span').textContent = estado.principal || '';
+        var f1 = tarjeta.querySelector('.rc-paso1'), f2 = tarjeta.querySelector('.rc-paso2');
+        var e1 = f1.querySelector('.rc-error'), e2 = f2.querySelector('.rc-error');
+        var campoNuevo = f1.querySelector('#rc-nuevo-correo'), campoClave = f1.querySelector('#rc-nuevo-clave');
+
+        var escrito = false;
+        campoNuevo.addEventListener('input', function () { escrito = true; });
+        setTimeout(function () { if (!escrito) campoNuevo.value = ''; }, 400);
+        setTimeout(function () { if (!escrito) campoNuevo.value = ''; }, 1500);
+
+        function primerError(err) {
+            var primero = null;
+            Object.keys(err.errores || {}).forEach(function (k) { if (!primero) primero = err.errores[k][0]; });
+            return primero || err.message;
+        }
+
+        f1.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            e1.hidden = true;
+            var correo = campoNuevo.value.trim().toLowerCase(), clave = campoClave.value;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) { e1.textContent = 'Escribe un correo nuevo válido.'; e1.hidden = false; campoNuevo.focus(); return; }
+            if (!clave) { e1.textContent = 'Escribe tu contraseña para confirmar.'; e1.hidden = false; campoClave.focus(); return; }
+            var boton = f1.querySelector('button'); boton.disabled = true;
+            try {
+                var r = await pedir('POST', { correo_nuevo: correo, password: clave }, URL_SOLICITAR);
+                f1.hidden = true; f2.hidden = false;
+                f2.querySelector('.rc-aviso-codigo').textContent = r.message;
+                f2.querySelector('#rc-codigo').focus();
+            } catch (err) { e1.textContent = primerError(err); e1.hidden = false; campoClave.value = ''; }
+            finally { boton.disabled = false; }
+        });
+
+        f2.querySelector('.rc-volver').addEventListener('click', function () {
+            f2.hidden = true; f1.hidden = false; e2.hidden = true; campoClave.value = ''; f2.querySelector('#rc-codigo').value = '';
+        });
+
+        f2.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            e2.hidden = true;
+            var codigo = f2.querySelector('#rc-codigo').value.replace(/\D+/g, '');
+            if (codigo.length !== 6) { e2.textContent = 'Escribe el código de 6 dígitos.'; e2.hidden = false; return; }
+            var boton = f2.querySelector('button[type=submit]'); boton.disabled = true;
+            try {
+                var r = await pedir('POST', { codigo: codigo }, URL_CONFIRMAR);
+                // Se actualiza el correo guardado en el navegador y se recarga para que todo muestre el nuevo
+                try {
+                    var u = JSON.parse(localStorage.getItem('umbral-usuario') || 'null');
+                    if (u) { u.email = r.correo; localStorage.setItem('umbral-usuario', JSON.stringify(u)); }
+                } catch (x) { /* sin almacenamiento: no pasa nada */ }
+                estado.principal = r.correo;
+                f2.hidden = true;
+                var fin = tarjeta.querySelector('.rc-final');
+                fin.textContent = r.message; fin.hidden = false;
+                tarjeta.querySelector('.rc-actual span').textContent = r.correo;
+                setTimeout(function () { location.reload(); }, 2500);
+            } catch (err) { e2.textContent = primerError(err); e2.hidden = false; }
+            finally { boton.disabled = false; }
+        });
+
+        var respaldo = sitio.querySelector('.rc-card');
+        sitio.insertBefore(tarjeta, respaldo || null);
     }
 
     async function iniciar() {
@@ -283,6 +382,7 @@
         pintarAviso();
         pintarDato();
         pintarTarjeta();
+        pintarCorreoPrincipal();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

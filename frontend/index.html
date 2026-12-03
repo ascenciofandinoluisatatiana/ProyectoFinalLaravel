@@ -403,7 +403,12 @@
                             <span class="check"></span>
                             <span data-i18n="login.recordarme">Recordarme</span>
                         </label>
+                    </div>
+
+                    <!-- Debajo de "Recordarme": el correo a la izquierda y la contraseña a la derecha (row-reverse deja la contraseña primero en el código, que es el orden que usa login.js) -->
+                    <div class="fila-opciones" style="margin-top:-6px;flex-direction:row-reverse">
                         <a href="#" class="enlace" data-i18n="login.olvido">¿Olvidaste tu contraseña?</a>
+                        <a href="/recuperar-correo.html" class="enlace" data-i18n="login.olvido_correo">¿Olvidaste tu correo?</a>
                     </div>
 
                     <div id="bloque-codigo" class="verif" style="display:none">

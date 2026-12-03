@@ -131,6 +131,7 @@
   "login.ver_clave": "비밀번호 표시 또는 숨기기",
   "login.recordarme": "로그인 상태 유지",
   "login.olvido": "비밀번호를 잊으셨나요?",
+  "login.olvido_correo": "이메일을 잊으셨나요?",
   "login.entrar": "로그인",
   "login.o": "또는",
   "login.invitado": "게스트로 둘러보기",

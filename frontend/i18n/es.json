@@ -131,6 +131,7 @@
   "login.ver_clave": "Mostrar u ocultar contraseña",
   "login.recordarme": "Recordarme",
   "login.olvido": "¿Olvidaste tu contraseña?",
+  "login.olvido_correo": "¿Olvidaste tu correo?",
   "login.entrar": "INICIAR SESIÓN",
   "login.o": "O",
   "login.invitado": "Explorar como Invitado",

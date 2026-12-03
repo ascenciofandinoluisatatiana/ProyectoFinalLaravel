@@ -131,6 +131,7 @@
   "login.ver_clave": "Show or hide password",
   "login.recordarme": "Remember me",
   "login.olvido": "Forgot your password?",
+  "login.olvido_correo": "Forgot your email?",
   "login.entrar": "SIGN IN",
   "login.o": "OR",
   "login.invitado": "Explore as Guest",

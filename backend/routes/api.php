@@ -42,7 +42,9 @@ use App\Http\Controllers\Api\V1\Agente\VentaController as AgenteVentaController;
 use App\Http\Controllers\Api\V1\Inmobiliaria\NotificacionController as InmobiliariaNotificacionController;
 use App\Http\Controllers\Api\V1\Inmobiliaria\VentaController as InmobiliariaVentaController;
 use App\Http\Controllers\Api\V1\Admin\ReporteController;
+use App\Http\Controllers\Api\V1\CorreoPrincipalController;
 use App\Http\Controllers\Api\V1\CorreoRespaldoController;
+use App\Http\Controllers\Api\V1\RecuperarCorreoController;
 use App\Http\Controllers\Api\V1\Vendedor\NotificacionController as VendedorNotificacionController;
 
 /*
@@ -71,6 +73,13 @@ Route::prefix('v1')->group(function () {
     Route::get('/restablecer-clave/verificar', [RecuperarClaveController::class, 'verificar'])->middleware('throttle:30,1');
     Route::post('/restablecer-clave', [RecuperarClaveController::class, 'restablecer'])->middleware('throttle:10,1');
     Route::get('/recuperar-clave/estado', [RecuperarClaveController::class, 'estado'])->middleware('throttle:30,1');
+
+    // "¿Olvidaste tu correo?" y cambio de correo sin poder entrar (todo parte del correo de respaldo)
+    Route::post('/olvide-correo', [RecuperarCorreoController::class, 'olvide'])->middleware('throttle:5,1');
+    Route::post('/recuperar-correo/solicitar', [RecuperarCorreoController::class, 'solicitar'])->middleware('throttle:5,1');
+    Route::post('/recuperar-correo/verificar', [RecuperarCorreoController::class, 'verificar'])->middleware('throttle:10,1');
+    Route::post('/recuperar-correo/nuevo', [RecuperarCorreoController::class, 'nuevo'])->middleware('throttle:10,1');
+    Route::post('/recuperar-correo/confirmar', [RecuperarCorreoController::class, 'confirmar'])->middleware('throttle:10,1');
 });
 
 /*
@@ -109,6 +118,8 @@ Route::prefix('v1/admin')->middleware(['web', 'admin.api'])->group(function () {
     Route::post('perfil/avatar', [CuentaController::class, 'actualizarAvatar']);
     Route::get('cuenta/respaldo', [CorreoRespaldoController::class, 'ver']);
     Route::post('cuenta/respaldo', [CorreoRespaldoController::class, 'guardar'])->middleware('throttle:6,1');
+    Route::post('cuenta/correo/solicitar', [CorreoPrincipalController::class, 'solicitar'])->middleware('throttle:5,1');
+    Route::post('cuenta/correo/confirmar', [CorreoPrincipalController::class, 'confirmar'])->middleware('throttle:10,1');
     Route::post('logout', [CuentaController::class, 'salir']);
 
     // Panel principal: cifras y gráficas del dashboard
@@ -246,6 +257,8 @@ Route::prefix('v1/inmobiliaria')->middleware('web')->group(function () {
         Route::post('perfil/clave', [InmobiliariaPerfilController::class, 'cambiarClave']);
         Route::get('cuenta/respaldo', [CorreoRespaldoController::class, 'ver']);
         Route::post('cuenta/respaldo', [CorreoRespaldoController::class, 'guardar'])->middleware('throttle:6,1');
+        Route::post('cuenta/correo/solicitar', [CorreoPrincipalController::class, 'solicitar'])->middleware('throttle:5,1');
+        Route::post('cuenta/correo/confirmar', [CorreoPrincipalController::class, 'confirmar'])->middleware('throttle:10,1');
     });
 });
 
@@ -262,6 +275,8 @@ Route::prefix('v1/vendedor')->middleware('web')->group(function () {
         Route::post('perfil/clave', [VendedorPerfilController::class, 'cambiarClave'])->middleware('throttle:5,1');
         Route::get('cuenta/respaldo', [CorreoRespaldoController::class, 'ver']);
         Route::post('cuenta/respaldo', [CorreoRespaldoController::class, 'guardar'])->middleware('throttle:6,1');
+        Route::post('cuenta/correo/solicitar', [CorreoPrincipalController::class, 'solicitar'])->middleware('throttle:5,1');
+        Route::post('cuenta/correo/confirmar', [CorreoPrincipalController::class, 'confirmar'])->middleware('throttle:10,1');
         Route::get('propiedades', [VendedorPropiedadController::class, 'index']);
         Route::post('propiedades', [VendedorPropiedadController::class, 'store']);
         Route::post('propiedades/{id}', [VendedorPropiedadController::class, 'update'])->whereNumber('id');

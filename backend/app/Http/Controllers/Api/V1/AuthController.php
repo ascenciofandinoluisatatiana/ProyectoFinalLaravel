@@ -7,6 +7,7 @@ use App\Jobs\VerificarDocumentoIdentidad;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Verificacion;
+use App\Support\Nit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -178,8 +179,8 @@ class AuthController extends Controller
 
     /**
      * GET /api/v1/estado-cuenta?email=...
-     * La pantalla de espera consulta esto cada N segundos para saber
-     * si el administrador ya aprobó o rechazó la cuenta.
+     * La pantalla de espera consulta esto cada N segundos para saber si la cuenta ya fue
+     * aprobada o rechazada (por la IA o por el administrador) y si ya pasó a soporte (en_soporte).
      * Solo devuelve el estado, nunca datos sensibles.
      */
     public function estadoCuenta(Request $request): JsonResponse
@@ -187,7 +188,7 @@ class AuthController extends Controller
         $request->validate(['email' => ['required', 'email']]);
 
         $usuario = User::where('email', $request->input('email'))
-            ->select('id', 'estado')
+            ->select('id', 'estado', 'created_at')
             ->first();
 
         if (! $usuario) {
@@ -196,6 +197,20 @@ class AuthController extends Controller
         }
 
         $respuesta = ['estado' => $usuario->estado];
+
+        // Cuenta pendiente: ¿ya la tiene el equipo de soporte (24 a 48 horas)?
+        // Pasa a soporte si la IA la dejó en revisión, si la IA no estuvo disponible,
+        // o si pasaron más de 5 minutos sin que la IA decidiera.
+        if ($usuario->estado === 'pendiente') {
+            $doc = DB::table('documentos_identidad')
+                ->where('user_id', $usuario->id)
+                ->orderByDesc('id')
+                ->first(['ia_estado', 'ia_revisado_en']);
+
+            $respuesta['en_soporte'] = ! $doc
+                || in_array($doc->ia_estado, ['revision', 'no_disponible'], true)
+                || (! $doc->ia_revisado_en && $usuario->created_at && $usuario->created_at->lt(now()->subMinutes(5)));
+        }
 
         // Cuenta rechazada: la pantalla de espera muestra el motivo que escribió el administrador
         if ($usuario->estado === 'inactivo') {
@@ -282,6 +297,16 @@ class AuthController extends Controller
         $tipoReal = $this->tipoRealImagen($archivo);
         if ($tipoReal === null) {
             throw ValidationException::withMessages(['documento' => 'La foto debe ser JPG, PNG o WebP.']);
+        }
+
+        // NIT de inmobiliaria: formato y dígito de verificación (si lo escribió), antes de gastar una llamada a la IA
+        if ($esInmobiliaria) {
+            if (! Nit::formatoValido($datos['numero_documento'])) {
+                throw ValidationException::withMessages(['numero_documento' => 'El NIT debe tener 9 o 10 números, con o sin dígito de verificación (900123456-7).']);
+            }
+            if (! Nit::digitoCorrecto($datos['numero_documento'])) {
+                throw ValidationException::withMessages(['numero_documento' => 'El dígito de verificación del NIT no es correcto. Revisa el número.']);
+            }
         }
 
         // El mismo tipo y número de documento no puede registrarse dos veces

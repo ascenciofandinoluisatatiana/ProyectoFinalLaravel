@@ -131,6 +131,7 @@
   "login.ver_clave": "पासवर्ड दिखाएँ या छिपाएँ",
   "login.recordarme": "मुझे याद रखें",
   "login.olvido": "पासवर्ड भूल गए?",
+  "login.olvido_correo": "क्या आप अपना ईमेल भूल गए?",
   "login.entrar": "लॉग इन",
   "login.o": "या",
   "login.invitado": "अतिथि के रूप में देखें",

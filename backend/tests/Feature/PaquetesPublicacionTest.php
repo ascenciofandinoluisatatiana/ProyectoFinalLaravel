@@ -126,7 +126,22 @@ class PaquetesPublicacionTest extends TestCase
             ->assertJsonPath('gratis_disponibles', 1)
             ->assertJsonPath('dias_gratis', 30)
             ->assertJsonPath('cupos_disponibles', 0)
-            ->assertJsonCount(4, 'paquetes');
+            ->assertJsonCount(4, 'paquetes')
+            ->assertJsonPath('simulado', true)
+            ->assertJsonCount(0, 'publicaciones');
+    }
+
+    public function test_el_listado_muestra_cada_publicacion_con_su_vencimiento(): void
+    {
+        $id = $this->crear()['data']['id'];
+
+        $r = $this->actingAs($this->vendedor)->getJson('/api/v1/vendedor/paquetes-publicacion')->assertOk();
+        $r->assertJsonCount(1, 'publicaciones')
+            ->assertJsonPath('publicaciones.0.id', $id)
+            ->assertJsonPath('publicaciones.0.es_gratis', true)
+            ->assertJsonPath('publicaciones.0.dias_restantes', 30)
+            ->assertJsonPath('gratis_disponibles', 0);
+        $this->assertNotNull($r->json('publicaciones.0.publicada_hasta'));
     }
 
     public function test_un_paquete_desactivado_no_se_puede_comprar(): void

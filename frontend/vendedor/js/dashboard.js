@@ -31,22 +31,22 @@
             var r = await Promise.all([
                 V.api('/propiedades'),
                 V.api('/contactos'),
-                V.api('/visitas?periodo=proximas'),
-                V.api('/membresia')
+                V.api('/visitas?periodo=proximas')
             ]);
             datos.propiedades = r[0].data || [];
-            datos.gratis = r[0].publicaciones_gratis != null ? Number(r[0].publicaciones_gratis) : null;
             datos.contactos = r[1].data || [];
             datos.visitas = r[2].data || [];
-            datos.planes = r[3].planes || [];
-            datos.ofertas = r[3].ofertas || [];
-            datos.paquetes = r[3].paquetes || [];
             captchaClave = r[0].captcha_site_key || null;
         } catch (e) {
             if (e.message !== 'Sin acceso') V.toast(e.message || 'No se pudieron cargar tus datos.');
         }
+        // Paquetes de publicación: lo que puede publicar, comprar y cuándo vence cada inmueble
+        if (!paquetes) paquetes = window.PaquetesPublicacion.montar($('d-membresia'), { api: V.api, toast: V.toast, alCambiar: cargar });
+        var saldo = await paquetes.cargar();
+        if (saldo) { datos.gratis = Number(saldo.gratis_disponibles); datos.cupos = Number(saldo.cupos_disponibles); }
         pintar();
     }
+    var paquetes = null;
 
     /* ---------- Consultas sobre los datos ---------- */
     function misInmuebles() { return datos.propiedades.filter(function (p) { return p.operacion === clave; }); }
@@ -58,62 +58,16 @@
     }
     function inmueble(id) { return datos.propiedades.filter(function (p) { return p.id === id; })[0]; }
     function titulo(p) { return p ? (V.TIPOS[p.tipo] || p.tipo) + ' en ' + p.barrio : 'Inmueble eliminado'; }
-    // Membresía por publicación: cada inmueble trae en p.membresia la suya vigente (o null)
-    function posicionado(p) { return !!(p && p.membresia); }
-    // Posicionada (plan nuevo): vigente mientras posicionada_hasta sea futura
-    function posicionadaVigente(p) { return !!(p && p.posicionada_hasta && new Date(p.posicionada_hasta).getTime() > Date.now()); }
     function diasPara(iso) { return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000)); }
-    function fechaLarga(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function fechaLarga(iso) { return new Date(iso).toLocaleDateString('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'long', year: 'numeric' }); }
     /* ---------- Cabecera ---------- */
     $('d-icono').classList.add(OP.icono);
     $('d-etiqueta').textContent = OP.etiqueta;
     $('d-titulo').textContent = OP.titulo;
     $('d-desc').textContent = OP.descripcion;
 
-    /* ---------- Membresía (por publicación) ---------- */
-    function textoGratis() {
-        if (datos.gratis == null) return 'Publica gratis según tu cupo · la membresía se paga por inmueble';
-        return 'Tienes ' + datos.gratis + (datos.gratis === 1 ? ' publicación gratis' : ' publicaciones gratis') + ' · para publicar más, contrata un plan';
-    }
-
-    function pintarMembresia() {
-        var props = misInmuebles().filter(function (p) { return p.estado === 'publicada'; });
-        var destacados = props.filter(posicionado).length;
-
-        $('d-membresia').innerHTML =
-            '<div class="v-membresia-info"><i class="fa-solid ' + (destacados ? 'fa-crown' : 'fa-bullhorn') + '"></i><div>' +
-            '<b>' + textoGratis() + '</b>' +
-            '<small>' + (destacados
-                ? destacados + (destacados === 1 ? ' inmueble está posicionado' : ' inmuebles están posicionados') + ' en las zonas destacadas. Los demás aparecen en la zona normal.'
-                : 'Todos tus inmuebles publicados aparecen en la zona normal. Usa “Posicionar” en cada uno para subirlo a las zonas destacadas.') +
-            '</small></div></div>' + htmlPaquetes();
-    }
-
-    /* Paquetes comprados y vigentes: cuántos cupos quedan y qué inmuebles tienen */
-    function htmlPaquetes() {
-        if (!datos.paquetes.length) return '';
-        var libres = misInmuebles().filter(function (p) {
-            return !p.membresia && ['borrador', 'publicada', 'pausada'].indexOf(p.estado) !== -1;
-        });
-        return '<div class="v-paquetes" style="flex-basis:100%;display:grid;gap:12px;margin-top:6px">' + datos.paquetes.map(function (q) {
-            var quedan = q.cupos - q.usados;
-            return '<div style="border:1px solid var(--campo-borde);background:var(--campo);border-radius:16px;padding:14px 16px">' +
-                '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + V.esc(q.nombre) +
-                (q.nombre_zona ? ' · zona ' + V.esc(q.nombre_zona) : '') + '</b>' +
-                '<small style="color:var(--texto-suave)">' + q.usados + ' de ' + q.cupos + (q.cupos === 1 ? ' cupo usado' : ' cupos usados') +
-                ' · vence el ' + V.esc(fechaLarga(q.fecha_fin)) + '</small></div>' +
-                (q.publicaciones.length ? '<ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px">' + q.publicaciones.map(function (x) {
-                    return '<li style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>' + V.esc(x.titulo) + '</span>' +
-                        '<button type="button" class="v-btn v-btn-suave" data-quitar-pq="' + x.id + '">Quitar</button></li>';
-                }).join('') + '</ul>' : '') +
-                (quedan > 0 ? (libres.length
-                    ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select data-sel-pq="' + q.id + '" style="flex:1;min-width:180px;padding:10px;border-radius:12px;border:1px solid var(--campo-borde);background:var(--campo);color:var(--texto)">' +
-                    libres.map(function (p) { return '<option value="' + p.id + '">' + V.esc(titulo(p)) + '</option>'; }).join('') + '</select>' +
-                    '<button type="button" class="v-btn v-btn-principal" data-agregar-pq="' + q.id + '">Usar un cupo (' + quedan + ' libre' + (quedan === 1 ? '' : 's') + ')</button></div>'
-                    : '<small style="display:block;margin-top:8px;color:var(--texto-suave)">Te quedan ' + quedan + (quedan === 1 ? ' cupo' : ' cupos') + '. Publica otro inmueble para usarlo.</small>') : '') +
-                '</div>';
-        }).join('') + '</div>';
-    }
+    /* ---------- Paquetes de publicación: los pinta /js/paquetes-publicacion.js en #d-membresia ---------- */
+    function pintarMembresia() {}
 
     /* ---------- Cifras ---------- */
     function pintarKpis() {
@@ -156,6 +110,14 @@
     var SVG_EDITAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
     var SVG_ELIMINAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
+    // Cuándo se elimina del portal (30 días la gratis, los días del paquete las demás)
+    function vence(p) {
+        if (!p.publicada_hasta || (p.estado !== 'publicada' && p.estado !== 'pausada')) return '';
+        var d = diasPara(p.publicada_hasta);
+        return '<span class="v-pos" title="Se elimina del portal el ' + V.esc(fechaLarga(p.publicada_hasta)) + '"><i class="fa-solid ' +
+            (p.es_gratis ? 'fa-gift' : 'fa-layer-group') + '"></i> ' + (p.es_gratis ? 'Gratis' : 'Paquete') + ' · ' + (d === 1 ? '1 día' : d + ' días') + '</span>';
+    }
+
     function tarjeta(p) {
         var contactos = Number(p.contactos) || 0;
         var visitas = Number(p.visitas) || 0;
@@ -171,11 +133,9 @@
         }
 
         var espera = p.estado === 'borrador' && !!p.en_espera_pago;
-        if (p.estado === 'borrador') botones += espera ? boton('pagarpublicar', 'fa-credit-card', 'Pagar y publicar') : boton('publicar', 'fa-bullhorn', 'Publicar');
+        if (p.estado === 'borrador') botones += espera ? boton('paquetes', 'fa-cart-shopping', 'Comprar paquete') : boton('publicar', 'fa-bullhorn', 'Publicar');
         if (p.estado === 'publicada') botones += boton('pausar', 'fa-pause', 'Pausar') + boton('cerrar', 'fa-handshake', OP.cierreAccion);
         if (p.estado === 'pausada') botones += boton('reanudar', 'fa-play', 'Reanudar');
-        // Membresía de ESTE inmueble: lo sube a las zonas posicionadas mientras esté vigente
-        if (p.estado === 'publicada' && !posicionado(p)) botones += boton('posicionar', 'fa-arrow-up', posicionadaVigente(p) ? 'Renovar posición' : 'Posicionar');
 
         var herramientas = '<div class="v-prop-herramientas">' +
             (cerrado ? '' : iconoCirc('editar', SVG_EDITAR, 'Editar inmueble')) +
@@ -190,7 +150,7 @@
             (p.imagen ? '<img src="' + V.esc(p.imagen) + '" alt="" loading="lazy">' : '') +
             '<span class="v-estado ' + (espera ? 'espera' : V.esc(p.estado)) + '"><i class="fa-solid ' + (ICONO_ESTADO[espera ? 'espera' : p.estado] || 'fa-circle') + '"></i> ' +
             (espera ? 'En espera de pago' : V.esc(ESTADOS[p.estado] || p.estado)) + '</span>' +
-            (posicionado(p) ? '<span class="v-posicionado" title="Vence el ' + V.esc(fechaLarga(p.membresia.fecha_fin)) + '"><i class="fa-solid fa-crown"></i> ' + V.esc(p.membresia.nombre_plan) + ' · ' + Number(p.membresia.dias_restantes) + ' d</span>' : '') + (!posicionado(p) && posicionadaVigente(p) ? '<span class="v-pos" title="Posicionada hasta el ' + V.esc(new Date(p.posicionada_hasta).toLocaleDateString('es-CO')) + '"><i class="fa-solid fa-arrow-up"></i> Posicionada · ' + diasPara(p.posicionada_hasta) + ' d</span>' : '') + herramientas +
+            vence(p) + herramientas +
             '<span class="v-prop-nfotos" title="Fotos del inmueble"><i class="fa-solid fa-camera"></i> ' + ((p.imagen ? 1 : 0) + (p.fotos ? p.fotos.length : 0)) + '</span></div>' +
             '<div class="v-prop-cuerpo">' +
             '<div class="v-prop-precio">' + V.cop(p.precio) + '<small>' + OP.sufijoPrecio + '</small></div>' +
@@ -718,7 +678,7 @@
         form.reset();
         form.id.value = p ? p.id : '';
         $('d-form-titulo').textContent = p ? 'Editar inmueble' : 'Registrar inmueble';
-        $('d-form-nota').textContent = (datos.gratis != null ? 'Tienes ' + datos.gratis + (datos.gratis === 1 ? ' publicación gratis' : ' publicaciones gratis') + '. ' : '') + 'Si ya las usaste, el inmueble se guarda como borrador hasta que contrates un plan.';
+        $('d-form-nota').textContent = (datos.gratis != null ? 'Puedes publicar ' + (datos.gratis + (datos.cupos || 0)) + ' inmueble' + (datos.gratis + (datos.cupos || 0) === 1 ? '' : 's') + ' más. ' : '') + 'Si no te quedan publicaciones, el inmueble queda en espera de pago hasta que compres un paquete.';
         if (p) {
             ['tipo', 'precio', 'barrio', 'direccion', 'habitaciones', 'banos', 'parqueaderos', 'area', 'estrato', 'descripcion'].forEach(function (c) {
                 form[c].value = p[c] == null ? '' : p[c];
@@ -840,7 +800,7 @@
             } else if (existente) {
                 V.toast('Inmueble actualizado.');
             } else {
-                V.toast(avisoEspera ? avisoEspera : publicado ? 'Inmueble publicado. Usa “Posicionar” si quieres destacarlo.' : 'Guardado como borrador. Publícalo desde su tarjeta.');
+                V.toast(avisoEspera ? avisoEspera : publicado ? 'Inmueble publicado.' : 'Guardado como borrador. Publícalo desde su tarjeta.');
             }
             await cargar();
         } catch (err) {
@@ -851,141 +811,6 @@
             if (!existente && captchaWidget !== null && window.turnstile) { window.turnstile.reset(captchaWidget); captchaToken = ''; }
         }
     });
-
-    /* ---------- Ventana: pagar y publicar / posicionar ---------- */
-    var ventanaPlanes = $('d-planes');
-    var inmuebleAPosicionar = null;
-    V.prepararVentana(ventanaPlanes);
-
-    var ofertaElegida = null;
-    var modoPlan = 'pos';          // 'pagar' (Pagar y publicar) o 'pos' (Posicionar)
-    var caminoPlan = 'normal';     // 'normal' (por tiempo) o 'medalla' (Oro/Plata/Bronce)
-    var planesNuevos = { normal: [], posicionamiento: [] };
-    var planNuevoElegido = null;
-
-    function tipoNuevo() { return modoPlan === 'pos' ? 'posicionamiento' : 'normal'; }
-
-    function pintarPlanes() {
-        var boton = $('d-planes-pagar');
-        var medalla = modoPlan === 'pagar' && caminoPlan === 'medalla';
-        $('d-planes-caminos').hidden = modoPlan !== 'pagar';
-        Array.prototype.forEach.call($('d-planes-caminos').querySelectorAll('[data-camino]'), function (b) {
-            b.setAttribute('aria-pressed', String(b.getAttribute('data-camino') === caminoPlan));
-        });
-        $('d-planes-titulo').textContent = modoPlan === 'pos' ? 'Posiciona tu inmueble' : 'Pagar y publicar';
-        $('d-planes-ayuda').textContent = medalla
-            ? 'Tu inmueble aparece destacado arriba, en la zona del paquete (Oro, Plata o Bronce), mientras dure. Elige el paquete:'
-            : (modoPlan === 'pos'
-                ? 'Tu inmueble publicado sale de primeras en "Ver más propiedades" durante los días que elijas.'
-                : 'Tu inmueble queda visible durante los días que elijas; al vencer vuelve a borrador.');
-        var html, vacio;
-        if (medalla) {
-            var lista = datos.ofertas;
-            vacio = !lista.length;
-            if (!vacio && !lista.some(function (o) { return o.id === ofertaElegida; })) ofertaElegida = lista[0].id;
-            html = lista.map(function (o) {
-                return '<button type="button" class="v-plan" data-oferta="' + o.id + '" aria-pressed="' + (o.id === ofertaElegida) + '">' +
-                    V.esc(o.nombre) + '<small>Zona ' + V.esc(o.nombre_zona) + ' · ' + o.dias + ' días</small>' +
-                    '<small>' + o.propiedades + (o.propiedades === 1 ? ' propiedad' : ' propiedades') + '</small>' +
-                    '<small style="color:var(--texto);font-weight:800">' + V.cop(o.precio) + '</small></button>';
-            }).join('');
-        } else {
-            var nuevos = planesNuevos[tipoNuevo()] || [];
-            vacio = !nuevos.length;
-            if (!vacio && !nuevos.some(function (n) { return n.id === planNuevoElegido; })) planNuevoElegido = nuevos[0].id;
-            html = nuevos.map(function (n) {
-                return '<button type="button" class="v-plan" data-plan="' + n.id + '" aria-pressed="' + (n.id === planNuevoElegido) + '">' +
-                    '<i class="fa-solid fa-calendar-days"></i> ' + n.dias + ' días' +
-                    '<small style="color:var(--texto);font-weight:800">' + V.cop(n.precio) + '</small></button>';
-            }).join('');
-        }
-        $('d-planes-lista').innerHTML = vacio
-            ? '<p class="v-nota" style="grid-column:1/-1">No hay planes disponibles por ahora. Vuelve a intentarlo más tarde.</p>'
-            : html;
-        if (boton) boton.disabled = vacio;
-    }
-
-    $('d-planes-lista').addEventListener('click', function (e) {
-        var o = e.target.closest('[data-oferta]');
-        var n = e.target.closest('[data-plan]');
-        if (o) ofertaElegida = Number(o.getAttribute('data-oferta'));
-        else if (n) planNuevoElegido = Number(n.getAttribute('data-plan'));
-        else return;
-        pintarPlanes();
-    });
-
-    $('d-planes-caminos').addEventListener('click', function (e) {
-        var c = e.target.closest('[data-camino]');
-        if (!c) return;
-        caminoPlan = c.getAttribute('data-camino');
-        pintarPlanes();
-    });
-
-    $('d-planes-form').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        if (!inmuebleAPosicionar) return;
-        var medalla = modoPlan === 'pagar' && caminoPlan === 'medalla';
-        if (medalla ? !ofertaElegida : !planNuevoElegido) return;
-        var boton = $('d-planes-pagar');
-        if (boton) boton.disabled = true;
-        try {
-            var r;
-            if (medalla) {
-                r = await V.api('/membresia', { metodo: 'POST', datos: { oferta_id: ofertaElegida, propiedad_id: inmuebleAPosicionar.id } });
-            } else {
-                var ruta = '/propiedades/' + inmuebleAPosicionar.id + (modoPlan === 'pos' ? '/posicionar' : '/publicar-normal');
-                r = await V.api(ruta, { metodo: 'POST', datos: { plan_id: planNuevoElegido } });
-            }
-            // Con PayU o Wompi la API devuelve a dónde ir a pagar (se activa al aprobarse el pago)
-            if (r.checkout_url) { V.toast(r.message); window.location.href = r.checkout_url; return; }
-            ventanaPlanes.close();
-            V.toast(r.message || 'Listo.');
-            await cargar();
-        } catch (err) {
-            // Si el plan ya no está activo, la API explica por qué: se muestra tal cual
-            if (err.message !== 'Sin acceso') V.toast(err.message);
-        } finally {
-            if (boton) boton.disabled = false;
-        }
-    });
-
-    // Usar o liberar un cupo de un paquete ya comprado
-    $('d-membresia').addEventListener('click', async function (e) {
-        var agregar = e.target.closest('[data-agregar-pq]');
-        var quitar = e.target.closest('[data-quitar-pq]');
-        if (!agregar && !quitar) return;
-        var b = agregar || quitar;
-        b.disabled = true;
-        try {
-            var r;
-            if (agregar) {
-                var id = agregar.getAttribute('data-agregar-pq');
-                var sel = this.querySelector('[data-sel-pq="' + id + '"]');
-                r = await V.api('/membresia/paquete/publicaciones', { metodo: 'POST', datos: { paquete_id: Number(id), propiedad_id: Number(sel.value) } });
-            } else {
-                r = await V.api('/membresia/paquete/publicaciones/' + quitar.getAttribute('data-quitar-pq'), { metodo: 'DELETE' });
-            }
-            V.toast(r.message);
-            await cargar();
-        } catch (err) {
-            if (err.message !== 'Sin acceso') V.toast(err.message);
-            b.disabled = false;
-        }
-    });
-
-    async function abrirPlanes(p, modo) {
-        inmuebleAPosicionar = p;
-        modoPlan = modo;
-        caminoPlan = 'normal';
-        $('d-planes-inmueble').textContent = titulo(p) +
-            (posicionado(p) ? ' · posicionado hasta el ' + fechaLarga(p.membresia.fecha_fin)
-                : (posicionadaVigente(p) ? ' · posicionada hasta el ' + new Date(p.posicionada_hasta).toLocaleDateString('es-CO') : ''));
-        try { planesNuevos = await V.api('/planes-publicacion'); }
-        catch (err) { planesNuevos = { normal: [], posicionamiento: [] }; if (err.message !== 'Sin acceso') V.toast(err.message); }
-        pintarPlanes();
-        ventanaPlanes.showModal();
-    }
-
 
     /* ---------- Acciones (botones de la pantalla) ---------- */
     $('d-registrar').addEventListener('click', function () { abrirForm(null); });
@@ -1003,8 +828,7 @@
         var id = Number(b.getAttribute('data-id'));
         var p = inmueble(id);
 
-        if (accion === 'posicionar' && p) return abrirPlanes(p, 'pos');
-        if (accion === 'pagarpublicar' && p) return abrirPlanes(p, 'pagar');
+        if (accion === 'paquetes') { $('d-membresia').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
         if (accion === 'editar' && p) return abrirForm(p);
 
         if (accion === 'eliminar' && !window.confirm('¿Eliminar este inmueble? También se quitarán sus contactos y visitas.')) return;

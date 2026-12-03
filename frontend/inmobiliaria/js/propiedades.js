@@ -69,7 +69,6 @@
     function tarjeta(p) {
         var cierre = p.operacion === 'venta' ? 'vendida' : 'arrendada';
         var cerrada = p.estado === cierre;
-        var d = p.destacado;
 
         function boton(accion, icono, texto, clase) {
             return '<button type="button" class="i-pbtn ' + (clase || '') + '" data-accion="' + accion + '" data-id="' + p.id + '"' +
@@ -79,23 +78,21 @@
 
         var botones = '';
         var espera = p.estado === 'borrador' && !!p.en_espera_pago;
-        if (p.estado === 'borrador') botones += espera ? boton('destacar', 'fa-credit-card', 'Pagar y publicar', 'principal') : boton('estado:publicada', 'fa-bullhorn', 'Publicar', 'principal');
+        if (p.estado === 'borrador') botones += espera ? boton('paquetes', 'fa-cart-shopping', 'Comprar paquete', 'principal') : boton('estado:publicada', 'fa-bullhorn', 'Publicar', 'principal');
         if (p.estado === 'publicada') botones += boton('estado:' + cierre, 'fa-handshake', p.operacion === 'venta' ? 'Vendida' : 'Arrendada', 'principal') +
             boton('estado:pausada', 'fa-pause', 'Pausar');
         if (p.estado === 'pausada') botones += boton('estado:publicada', 'fa-play', 'Reanudar', 'principal');
         if (cerrada) botones += boton('estado:publicada', 'fa-rotate-left', 'Volver a publicar', 'principal');
         if (!cerrada) botones += boton('editar', 'fa-pen', 'Editar');
-        if (!cerrada && !espera && !(d && d.en_paquete)) botones += boton('destacar', d ? 'fa-rotate' : 'fa-star', d ? 'Renovar' : 'Planes', 'oro');
         botones += boton('eliminar', 'fa-trash', '', 'peligro');
 
-        var destacado = d
-            ? '<div class="i-pdestacado activo"><i class="fa-solid ' + (d.en_paquete ? 'fa-layer-group' : 'fa-star') + '"></i>' +
-                (d.en_paquete ? 'En tu paquete' : 'Plan ' + I.esc(d.nombre_plan.toLowerCase())) + ' · hasta el ' + I.esc(I.fechaLarga(d.fecha_fin)) + '</div>'
-            : (cerrada ? '' : p.pos
-                ? '<div class="i-pdestacado activo"><i class="fa-solid fa-arrow-up-wide-short"></i>Posicionada · hasta el ' + I.esc(fechaIso(p.posicionada_hasta)) + '</div>'
-                : '<div class="i-pdestacado" title="Sale en el portal después de las destacadas"><i class="fa-regular fa-star"></i>Sin destacar</div>');
-        if (p.estado === 'publicada' && p.publicada_hasta) {
-            destacado += '<div class="i-pdestacado"><i class="fa-regular fa-calendar"></i>Publicada hasta el ' + I.esc(fechaIso(p.publicada_hasta)) + '</div>';
+        // Cuándo se elimina del portal (30 días la gratis, los días del paquete las demás)
+        var destacado = '';
+        if ((p.estado === 'publicada' || p.estado === 'pausada') && p.publicada_hasta) {
+            var quedan = Math.max(0, Math.ceil((new Date(p.publicada_hasta).getTime() - Date.now()) / 86400000));
+            destacado = '<div class="i-pdestacado' + (quedan <= 5 ? '' : ' activo') + '" title="Al vencer, la propiedad se elimina del portal">' +
+                '<i class="fa-solid ' + (p.es_gratis ? 'fa-gift' : 'fa-layer-group') + '"></i>' + (p.es_gratis ? 'Gratis' : 'Paquete') +
+                ' · se elimina el ' + I.esc(fechaIso(p.publicada_hasta)) + ' (' + (quedan === 1 ? '1 día' : quedan + ' días') + ')</div>';
         }
 
         var falta = [];
@@ -110,15 +107,13 @@
         var agente = p.agente ? p.agente.nombre : '';
 
         var est = estadoTexto(p);
-        return '<article class="i-pcard' + (d ? ' destacada' : '') + '">' +
+        return '<article class="i-pcard">' +
             '<div class="i-pimg"><i class="fa-solid fa-house"></i>' + I.foto(p.imagen) +
                 '<div class="i-pbadges">' +
                     '<span class="i-b ' + (renta ? 'arriendo' : 'venta') + '">' + (renta ? 'Arriendo' : 'Venta') + '</span>' +
                     '<span class="i-b estado"><i class="fa-solid ' + est.icono + '"></i>' + I.esc(est.texto) + '</span>' +
                     (p.verificada ? '<span class="i-b verificada"><i class="fa-solid fa-circle-check"></i>Verificada</span>' : '') +
                 '</div>' +
-                (d ? '<span class="i-pcorona" title="Destacada"><i class="fa-solid fa-crown"></i>' + I.esc(d.en_paquete ? 'Paquete' : d.nombre_plan) + '</span>' : '') +
-                (!d && p.pos ? '<span class="i-pcorona i-ppos" title="Posicionada hasta el ' + I.esc(fechaIso(p.posicionada_hasta)) + '"><i class="fa-solid fa-arrow-up"></i>Posicionada</span>' : '') +
             '</div>' +
             '<div class="i-pbody">' +
                 '<div class="i-pprecio">' + I.cop(p.precio) + (renta ? '<small> / mes</small>' : '') + '</div>' +
@@ -180,7 +175,7 @@
 
         try {
             if (accion === 'editar') { abrirForm(p); return; }
-            if (accion === 'destacar') { abrirPlanes(p, p.estado === 'borrador' ? 'normal' : 'destacar'); return; }
+            if (accion === 'paquetes') { window.location.href = '/inmobiliaria/membresia.html#paquetes'; return; }
             if (accion === 'eliminar') {
                 if (!window.confirm('¿Eliminar este inmueble? También se borran sus contactos y visitas.')) return;
                 var r1 = await I.api('/propiedades/' + id, { metodo: 'DELETE' });
@@ -627,14 +622,7 @@
 
     I.prepararVentana(ventana);
 
-    var planesPub = { normal: [], posicionamiento: [] };
-    var pagoSimulado = false;
     function fechaIso(iso) { return new Date(iso).toLocaleDateString('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'long', year: 'numeric' }); }
-
-    function abrirPlanes(p, tipo) {
-        if (!window.PanelExtra) return;
-        window.PanelExtra.ventanaPlanes({ api: I.api, toast: I.toast, propiedades: [p], planes: planes, pub: planesPub, tipo: tipo, simulado: pagoSimulado, alTerminar: cargarPropiedades });
-    }
 
     async function iniciar() {
         if (!await I.iniciar('propiedades')) return;
@@ -646,8 +634,6 @@
             agentes = res[0].data;
             ubicaciones = res[1].data || [];
             pintarFiltroAgentes();
-            I.api('/planes-publicacion').then(function (r) { planesPub = r; }).catch(function () {});
-            I.api('/membresia').then(function (r) { pagoSimulado = !!r.simulado; }).catch(function () {});
             await cargarPropiedades();
             $('d-cargando').hidden = true;
             $('d-panel').hidden = false;

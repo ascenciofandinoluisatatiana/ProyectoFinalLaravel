@@ -15,7 +15,7 @@
         venta: {
             clave: 'venta', pagina: '/vendedor/vender.html', icono: 'fa-house-circle-check',
             etiqueta: 'Panel de ventas', titulo: 'Tus inmuebles en venta',
-            descripcion: 'Publica, destaca y haz seguimiento a cada comprador interesado.',
+            descripcion: 'Publica y haz seguimiento a cada comprador interesado.',
             kpi1: 'Inmuebles en venta', kpiCierre: 'Ventas cerradas',
             cierre: 'vendida', cierreAccion: 'Marcar como vendido', cierreMensaje: 'Inmueble marcado como vendido.',
             sufijoPrecio: '', vacio: 'Aún no tienes inmuebles en venta'

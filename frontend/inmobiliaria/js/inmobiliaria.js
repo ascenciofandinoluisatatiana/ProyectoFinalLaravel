@@ -13,11 +13,7 @@
         { id: 'contactos', grupo: 'g_gestion', href: '/inmobiliaria/contactos.html', icono: 'fa-comments' },
         { id: 'visitas', grupo: 'g_gestion', href: '/inmobiliaria/visitas.html', icono: 'fa-calendar-check' },
         { id: 'ventas', grupo: 'g_gestion', href: '/inmobiliaria/ventas.html', icono: 'fa-file-invoice-dollar' },
-        { id: 'membresia', grupo: 'g_cuenta', href: '/inmobiliaria/membresia.html', icono: 'fa-credit-card', sub: [
-            { id: 'sub_vigente', href: '/inmobiliaria/membresia.html#d-vigente', icono: 'fa-star' },
-            { id: 'sub_planes', href: '/inmobiliaria/membresia.html#planes', icono: 'fa-crown' },
-            { id: 'sub_normal', href: '/inmobiliaria/membresia.html#normal', icono: 'fa-bullhorn' },
-            { id: 'sub_posicion', href: '/inmobiliaria/membresia.html#posicionamiento', icono: 'fa-arrow-up-wide-short' },
+        { id: 'membresia', grupo: 'g_cuenta', href: '/inmobiliaria/membresia.html', icono: 'fa-layer-group', sub: [
             { id: 'sub_paquetes', href: '/inmobiliaria/membresia.html#paquetes', icono: 'fa-box-open' },
             { id: 'sub_pagos', href: '/inmobiliaria/membresia.html#pagos', icono: 'fa-receipt' }
         ] },
@@ -247,16 +243,12 @@
                     "fr": "Ventes"
             },
             "membresia": {
-                    "es": "Suscripción",
-                    "en": "Subscription",
-                    "pt": "Assinatura",
-                    "fr": "Abonnement"
+                    "es": "Paquetes de publicación",
+                    "en": "Listing packages",
+                    "pt": "Pacotes de anúncios",
+                    "fr": "Forfaits d'annonces"
             },
-            "sub_vigente": { "es": "Mi suscripción", "en": "My subscription", "pt": "Minha assinatura", "fr": "Mon abonnement" },
-            "sub_paquetes": { "es": "Paquetes", "en": "Packages", "pt": "Pacotes", "fr": "Forfaits" },
-            "sub_planes": { "es": "Oro, Plata y Bronce", "en": "Gold, Silver and Bronze", "pt": "Ouro, Prata e Bronze", "fr": "Or, Argent et Bronze" },
-            "sub_normal": { "es": "Publicación normal", "en": "Standard listing", "pt": "Anúncio normal", "fr": "Annonce standard" },
-            "sub_posicion": { "es": "Posicionamiento", "en": "Boost", "pt": "Posicionamento", "fr": "Mise en avant" },
+            "sub_paquetes": { "es": "Comprar y vencimientos", "en": "Buy and expirations", "pt": "Comprar e vencimentos", "fr": "Acheter et échéances" },
             "sub_pagos": { "es": "Historial de pagos", "en": "Payment history", "pt": "Histórico de pagamentos", "fr": "Historique des paiements" },
             "perfil": {
                     "es": "Empresa",

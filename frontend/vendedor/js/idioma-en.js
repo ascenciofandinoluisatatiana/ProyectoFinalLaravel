@@ -31,7 +31,7 @@
 
         /* ---------- Vender / Arrendar ---------- */
         'Tus inmuebles en venta': 'Your properties for sale', 'Tus inmuebles en arriendo': 'Your properties for rent',
-        'Publica, destaca y haz seguimiento a cada comprador interesado.': 'Publish, feature and follow up with every interested buyer.',
+        'Publica y haz seguimiento a cada comprador interesado.': 'Publish and follow up with every interested buyer.',
         'Gestiona tus arriendos y coordina las visitas de posibles inquilinos.': 'Manage your rentals and coordinate visits from potential tenants.',
         'Mis inmuebles': 'My properties', 'Tus inmuebles visibles en el portal.': 'Your properties visible on the portal.', 'Publicados': 'Published',
         'Aún no tienes inmuebles en venta.': 'You have no properties for sale yet.', 'Aún no tienes inmuebles en arriendo.': 'You have no properties for rent yet.',

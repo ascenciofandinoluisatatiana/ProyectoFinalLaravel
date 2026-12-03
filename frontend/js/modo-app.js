@@ -9,9 +9,9 @@
   try { esApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || sessionStorage.getItem('umbral-app') === '1'; } catch (e) {}
   if (!esApp) return;
 
-  var pideAcceso = /(^|[?&])(auth|login)=/.test(location.search);
+  var pideAcceso = /(^|[?&])(auth|login)=/.test((window.UMBRAL_RUTA || location).search);
   if (!pideAcceso) {                       // inicio de la web: en la app se usa el inicio de la app
-    if (!location.search || location.search === '?') { location.replace('/app/'); }
+    if (!(window.UMBRAL_RUTA || location).search || (window.UMBRAL_RUTA || location).search === '?') { location.replace('/app/'); }
     return;
   }
 

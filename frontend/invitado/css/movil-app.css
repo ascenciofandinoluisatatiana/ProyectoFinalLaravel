@@ -111,10 +111,11 @@
   .pcard .specs i { font-size: 9px !important; }
 
   /* medalla, etiqueta de nivel y sellos sobre la foto: pequeños y sin amontonarse */
-  .pcard .rank { width: 26px !important; height: 26px !important; font-size: 10.5px !important; left: 7px !important; bottom: 7px !important; border-width: 2px !important; }
+  .pcard .rank { width: auto !important; min-width: 26px; height: 24px !important; padding: 0 7px !important; font-size: 10px !important; line-height: 1 !important; white-space: nowrap; left: 7px !important; bottom: 7px !important; border-width: 2px !important; }
   .pcard .tier-chip { display: none !important; }
-  .pcard .pimg .ver-pill { font-size: 0 !important; padding: 5px !important; right: 7px !important; bottom: 7px !important; gap: 0 !important; }
-  .pcard .pimg .ver-pill i { font-size: 11px !important; }
+  /* verificada: solo el sello, en la fila de arriba justo después de Venta / Arriendo */
+  .pcard .badges .ver-pill { font-size: 0 !important; padding: 0 !important; width: 19px; height: 19px; justify-content: center; gap: 0 !important; }
+  .pcard .badges .ver-pill i { font-size: 12px !important; }
   .pcard .badges { top: 7px !important; left: 7px !important; gap: 3px !important; }
   .pcard .badges .b { font-size: 9px !important; padding: 3px 7px !important; letter-spacing: 0 !important; }
   .pcard .badges .b-prem { font-size: 0 !important; padding: 4px 6px !important; }
@@ -126,7 +127,9 @@
   /* pie: compartir pequeño y botones compactos */
   /* compartir: botón pequeño sobre la foto, abajo a la derecha (no gasta una fila entera) */
   .pcard .pbody { position: relative !important; }
-  .pcard .pfoot { position: absolute !important; top: -33px; right: 36px; margin: 0 !important; padding: 0 !important; z-index: 4; }
+  .pcard .pfoot { position: absolute !important; top: -31px; right: 7px; margin: 0 !important; padding: 0 !important; z-index: 4; }
+  /* corazón, comparar y compartir: una sola columna alineada (26 px y 5 px entre ellos); el menú de compartir se abre hacia la izquierda */
+  .pcard .pshare .sh-menu { bottom: auto; top: 50%; right: calc(100% + 6px); translate: 0 -50%; }
   /* el bloque de destacadas ocupaba demasiado margen a los lados */
   .prem-wrap { padding: 12px 8px 14px !important; }
   .prem-wrap .prem-track { padding: 6px 0 10px !important; }
@@ -161,3 +164,12 @@
   #bnav .bn-extra em { top: 3px; left: calc(50% + 4px); }
   .panel#filters.fmodal:not(.flt-plegado) { bottom: 78px !important; max-height: calc(100vh - 150px) !important; }
 }
+
+/* ---- Tarjetas (todos los tamaños): sello "Verificada" dentro de la fila de arriba y número de posición que no se desborda ---- */
+.pcard .badges .ver-pill {
+  position: static;
+  align-self: center;
+  flex: none;
+  pointer-events: none;
+}
+.pcard .rank { width: auto; min-width: 42px; padding: 0 9px; white-space: nowrap; }

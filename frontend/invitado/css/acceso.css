@@ -1,0 +1,133 @@
+/* ---- Colores del portal del invitado = los mismos de los paneles (administrador, inmobiliaria, agente, vendedor) ----
+   Morado #7e22ce / #9333ea (de noche #c084fc), fondos #faf7ff y #0b0810, tarjetas blanco y #121016, dorado #d4b062 / #e3c985 */
+:root {
+  --bg: #faf7ff; --card: #ffffff; --text: #1a1026; --primary: #7e22ce; --primary2: #9333ea; --soft: #f3e8ff;
+  --orange: #d4b062; --shadow: 0 6px 24px rgba(126, 34, 206, .08);
+  --banner: linear-gradient(120deg, #f3e8ff 0%, #e9d5ff 55%, #ddd6fe 100%);
+}
+[data-theme="dark"] {
+  --bg: #0b0810; --card: #121016; --text: #ffffff; --soft: #1c142b;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .45);
+  --banner: linear-gradient(120deg, #0d0a12 0%, #2a0a4a 55%, #4c0580 100%);
+}
+
+/* Botones de acceso del encabezado (solo computador y televisor) + franja de anuncios (portal del invitado) */
+
+/* ---- Color de acento: morado de día, dorado de noche ---- */
+:root { --acc: #7e22ce; --acc-hover: #6b1db3; --acc-ink: #fff; --acc-soft: #efe9ff; }
+[data-theme="dark"] { --acc: #d4b062; --acc-hover: #e3c985; --acc-ink: #1b1535; --acc-soft: rgba(212, 176, 98, .14); }
+
+/* ---- Encabezado: una sola fila, todo del mismo tamaño y alineado ---- */
+.topbar { --ctl: 44px; flex-wrap: nowrap; }
+.topbar .menu-btn, .topbar .icon-btn, .topbar #letraBtn { width: var(--ctl); height: var(--ctl); flex: none; }
+.topbar .si { height: var(--ctl); flex: none; }
+.topbar .si .si-boton { height: var(--ctl); }
+.topbar .search { min-width: 0; overflow: hidden; margin-inline: auto; }   /* la búsqueda queda en el centro, entre el título y el idioma */
+.topbar .search input { min-width: 0; width: 100%; text-overflow: ellipsis; }
+
+/* Herramientas juntas (idioma, A+, tema) y el acceso al lado; en celular y tablet solo "Iniciar sesión",
+   en computador y televisor "Crear cuenta", "Iniciar sesión" y "Salir" */
+.topbar .si, .topbar #letraBtn, .topbar #themeBtn { margin-inline: 0; }
+@media (max-width: 600px) { .topbar #si-invitado { margin-inline-start: auto; } }
+body.hero-on:not(.hero-out) .topbar #si-invitado { margin-inline-start: auto; }
+.acc-grupo { display: flex; gap: 8px; flex: none; margin-inline-start: 4px; }
+.acc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--ctl); width: 140px; padding: 0 10px; border-radius: 12px; white-space: nowrap;
+  font: 700 14px/1 inherit; text-decoration: none; cursor: pointer;
+  border: 1.5px solid var(--border); background: transparent; color: var(--text);
+  transition: transform .15s, box-shadow .2s, background .2s;
+}
+.acc-btn i { font-size: 16px; flex: none; }
+.acc-btn span { overflow: hidden; text-overflow: ellipsis; }
+.acc-btn:hover { transform: translateY(-1px); }
+.acc-btn:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+/* Iniciar sesión: el botón principal (morado de día, dorado de noche) */
+.acc-login { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); box-shadow: 0 4px 14px rgba(126, 34, 206, .28); }
+[data-theme="dark"] .acc-login { box-shadow: 0 4px 14px rgba(212, 176, 98, .25); }
+.acc-login:hover { background: var(--acc-hover); border-color: var(--acc-hover); color: var(--acc-ink); }
+/* Crear cuenta: más simple, del mismo color */
+.acc-registro { background: transparent; border-color: var(--acc); color: var(--acc); }
+.acc-registro:hover { background: var(--acc-soft); }
+/* Salir: solo la flechita, siempre visible. Morado de día y dorado de noche */
+.acc-btn.acc-salir { display: inline-flex; width: var(--ctl); padding: 0; background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.acc-salir i { font-size: 18px; }
+.acc-btn.acc-salir:hover { background: var(--acc-hover); border-color: var(--acc-hover); }
+
+@media (max-width: 600px) { .topbar { gap: 8px; } }
+@media (max-width: 400px) { .topbar { --ctl: 40px; gap: 6px; padding-inline: 12px; } }
+@media (max-width: 340px) { .topbar { --ctl: 36px; gap: 5px; padding-inline: 10px; } }
+
+/* ---- "Salir" del menú lateral: morado de día, dorado de noche ---- */
+.nav a.nav-salir { color: var(--acc); font-weight: 700; }
+.nav a.nav-salir i { color: var(--acc); }
+.nav a.nav-salir:hover { background: var(--acc-soft); }
+
+/* ---- Franja superior (anuncios que se escriben solos) ---- */
+.franja-acceso {
+  --f-fondo: linear-gradient(100deg, #2a1259, #4c1d95 55%, #2a1259);
+  --f-texto: #fff; --f-acento: #e3c985; --f-acento-hover: #fff1c2; --f-borde: transparent;
+  --f-x-fondo: #fff; --f-x-tinta: #4c1d95;   /* día: la X es morada sobre un círculo blanco (morada sobre morado no se vería) */
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 60px; padding: 8px 58px;               /* mismo margen a los dos lados: el texto queda centrado */
+  text-align: center; color: var(--f-texto); font-size: 15px; font-weight: 600; line-height: 1.5;
+  background: var(--f-fondo);
+}
+/* modo noche: fondo dorado con letra oscura (la blanca sobre dorado no se lee) y acentos morados */
+/* modo noche: fondo dorado, letra normal negra y lo destacado en blanco */
+[data-theme="dark"] .franja-acceso {
+  --f-fondo: linear-gradient(100deg, #a87a1f, #c4952c 50%, #a87a1f);
+  --f-texto: #000; --f-acento: #fff; --f-acento-hover: #fff6d8; --f-borde: rgba(255, 255, 255, .85);
+  --f-x-fondo: transparent; --f-x-tinta: #fff;
+}
+[data-theme="dark"] .franja-palabra, [data-theme="dark"] .franja-cta { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.franja-acceso[hidden] { display: none; }
+.franja-linea { width: 100%; }
+.franja-palabra { color: var(--f-acento); font-weight: 800; }
+/* enlace: solo texto subrayado, sin fondo ni borde ni ícono */
+.franja-cta {
+  display: inline-block; margin-inline-start: 8px; line-height: 1.5;
+  font-weight: 800; color: var(--f-acento); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px; border-radius: 4px;
+}
+.franja-cta[hidden] { display: none; }
+.franja-cta:hover { color: var(--f-acento-hover); }
+.franja-cta:focus-visible { outline: 3px solid var(--f-acento); outline-offset: 3px; }
+.franja-cursor {
+  display: inline-block; width: 2px; height: 1.05em; margin-inline-start: 2px; vertical-align: -2px;
+  background: var(--f-acento); animation: franja-parpadeo 1s steps(1) infinite;
+}
+/* la X: igual a la de las ventanas de iniciar sesión / crear cuenta, centrada en la franja */
+.franja-x {
+  position: absolute; top: 50%; inset-inline-end: 12px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  border: 1px solid var(--f-borde); border-radius: 50%; background: var(--f-x-fondo); color: var(--f-x-tinta); cursor: pointer;
+  transition: color .2s, border-color .2s, transform .2s;
+}
+.franja-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.franja-x:hover { background: var(--f-acento-hover); color: #2a1259; border-color: var(--f-acento-hover); transform: translateY(-50%) rotate(90deg); }
+.franja-x:focus-visible { outline: 3px solid var(--f-acento); outline-offset: 2px; }
+@keyframes franja-parpadeo { 50% { opacity: 0; } }
+@media (max-width: 600px) {
+  .franja-acceso { min-height: 74px; padding: 8px 54px; font-size: 14px; }  /* cabe en 2 líneas sin saltar */
+  .franja-x { inset-inline-end: 8px; }
+}
+
+/* ---- Menú compartir: nunca se corta (la posición la calcula acceso.js) ---- */
+.sh-menu { width: max-content; max-width: calc(100vw - 16px); }
+.sh-menu.sh-fijo { display: flex; width: max-content; flex-wrap: nowrap; position: fixed; right: auto; bottom: auto; z-index: 90; }
+
+/* ---- Barra inferior del celular: "Filtros" y "Umbra" también con nombre ---- */
+@media (max-width: 700px) {
+  #bnav { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-left: 2px; padding-right: 2px; }
+  #bnav button { min-width: 0; }
+  #bnav .bn-extra { flex-direction: column; align-items: center; justify-content: center; align-self: stretch; height: auto; gap: 3px; padding: 6px 1px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  #bnav .bn-extra .bn-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bnav .bn-extra em { top: 1px; left: calc(50% + 4px); }
+}
+@media (max-width: 400px) { #bnav button, #bnav .bn-extra { font-size: 10px; } }
+@media (max-width: 340px) { #bnav button, #bnav .bn-extra { font-size: 9px; letter-spacing: -.1px; } #bnav button i { font-size: 15px; } #bnav .bn-extra i { font-size: 16px; } }
+
+/* ---- Menú lateral: nunca se corta (usa la altura real visible del celular y deja subir hasta el final) ---- */
+.sidebar { height: 100vh; height: 100dvh; max-height: 100dvh; padding-bottom: calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.sidebar > * { flex-shrink: 0; }

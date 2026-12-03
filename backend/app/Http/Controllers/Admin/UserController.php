@@ -68,6 +68,7 @@ class UserController extends Controller
         $datos = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'correo_respaldo' => ['required', 'email', 'max:255', 'different:email'],
             'role_id' => [
                 'required', 'integer',
                 Rule::exists('roles', 'id')->where(fn ($consulta) => $consulta->whereIn('nombre', User::ROLES_PANEL)),
@@ -81,6 +82,9 @@ class UserController extends Controller
             'name.required' => 'El nombre es obligatorio.',
             'email.required' => 'El correo es obligatorio.',
             'email.unique' => 'Ese correo ya está registrado en el portal.',
+            'correo_respaldo.required' => 'El correo de respaldo es obligatorio.',
+            'correo_respaldo.email' => 'Escribe un correo de respaldo válido.',
+            'correo_respaldo.different' => 'El correo de respaldo debe ser distinto del correo principal.',
             'role_id.required' => 'Elige un rol.',
             'password.required' => 'La contraseña es obligatoria.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',

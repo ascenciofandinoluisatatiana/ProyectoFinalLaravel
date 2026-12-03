@@ -484,3 +484,10 @@
         api: api, refrescarAvisos: cargarAvisos
     };
 })();
+
+/* Correo de respaldo: aviso arriba del panel y tarjeta del perfil (archivo aparte: js/respaldo-correo.js) */
+(function () {
+    var s = document.createElement('script');
+    s.src = '/js/respaldo-correo.js?v=1';
+    document.head.appendChild(s);
+})();

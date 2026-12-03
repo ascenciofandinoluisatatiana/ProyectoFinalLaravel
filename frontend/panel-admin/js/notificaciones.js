@@ -23,8 +23,8 @@
     var primeraVez = true;
     var tipo = '';            // '' = todas | registro | pago | error
 
-    var ETIQUETAS = { registro: 'Registro', pago: 'Pago', error: 'Error' };
-    var NOMBRES_TIPO = { registro: 'Registros', pago: 'Pagos', error: 'Errores' };
+    var ETIQUETAS = { registro: 'Registro', pago: 'Pago', error: 'Error', cuenta: 'Cuenta' };
+    var NOMBRES_TIPO = { registro: 'Registros', pago: 'Pagos', error: 'Errores', cuenta: 'Cuenta' };
     var NOMBRES_ROL = { inmobiliaria: 'Inmobiliaria', agente: 'Agente', vendedor: 'Vendedor', administrador: 'Administrador' };
 
     /* ---------- Fechas ---------- */

@@ -16,11 +16,12 @@ use Illuminate\Support\Facades\DB;
  *   - registro: cada cuenta nueva (y si sigue por verificar)
  *   - pago:     pagos de membresías y de los planes de publicación (aprobados y no completados)
  *   - error:    errores graves del sistema que anota "Movimientos"
+ *   - cuenta:   cambios de seguridad de las cuentas (correo de respaldo y contraseña), de TODOS los roles
  * Lo único que se guarda por persona es hasta cuándo vio la campana (tabla notificaciones_lecturas).
  */
 class NotificacionAdminService
 {
-    public const TIPOS = ['registro', 'pago', 'error'];
+    public const TIPOS = ['registro', 'pago', 'error', 'cuenta'];
 
     private const ZONA = 'America/Bogota';
 
@@ -39,7 +40,12 @@ class NotificacionAdminService
             ->where('m.resultado', 'error')
             ->selectRaw("'error' as tipo, m.id as ref_id, COALESCE(u.name, 'Sin nombre') as nombre, COALESCE(m.titulo, m.accion) as extra, CAST(m.codigo AS varchar) as estado, CAST(NULL AS bigint) as valor, m.rol as referencia, m.fecha as fecha");
 
-        return DB::query()->fromSub($registros->unionAll($pagos)->unionAll($errores), 'e');
+        $cuentas = DB::table('eventos_seguridad as e')->join('users as u', 'u.id', '=', 'e.user_id')
+            ->join('roles as r', 'r.id', '=', 'u.role_id')
+            ->whereIn('e.tipo', ['respaldo_actualizado', 'clave_cambiada', 'clave_restablecida', 'correo_cambiado'])
+            ->selectRaw("'cuenta' as tipo, e.id as ref_id, u.name as nombre, e.tipo as extra, r.nombre as estado, CAST(NULL AS bigint) as valor, e.detalle as referencia, e.fecha as fecha");
+
+        return DB::query()->fromSub($registros->unionAll($pagos)->unionAll($errores)->unionAll($cuentas), 'e');
     }
 
     /** Lo que muestra la campana: los 10 más recientes y cuántos son nuevos desde la última vez. */
@@ -115,6 +121,7 @@ class NotificacionAdminService
                 'registros' => (int) ($porTipo['registro'] ?? 0),
                 'pagos' => (int) ($porTipo['pago'] ?? 0),
                 'errores' => (int) ($porTipo['error'] ?? 0),
+                'cuentas' => (int) ($porTipo['cuenta'] ?? 0),
                 'sin_leer' => (int) $this->eventos()->where('fecha', '>', $visto)->count(),
             ],
         ];
@@ -157,6 +164,17 @@ class NotificacionAdminService
                 'titulo' => ($aprobado ? 'Pago aprobado: ' : 'Pago no completado: ') . (Membresia::NOMBRES_PLAN[$f->extra] ?? $f->extra),
                 'detalle' => $f->nombre . ' · $' . number_format((float) $f->valor, 0, ',', '.') . ' COP',
                 'referencia' => $f->referencia,
+            ];
+        }
+
+        if ($f->tipo === 'cuenta') {
+            $que = ['respaldo_actualizado' => 'Correo de respaldo', 'clave_cambiada' => 'Contraseña cambiada', 'clave_restablecida' => 'Contraseña restablecida', 'correo_cambiado' => 'Correo principal cambiado'][$f->extra] ?? 'Cambio de cuenta';
+
+            return $base + [
+                'icono' => 'fa-shield-halved', 'color' => 'violet',
+                'titulo' => $que . ': ' . $f->nombre,
+                'detalle' => ucfirst((string) $f->estado) . ($f->referencia ? ' · ' . $f->referencia : ''),
+                'referencia' => null,
             ];
         }
 

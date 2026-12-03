@@ -428,7 +428,8 @@
   }
   function mostrarBienvenida() {
     var vista = false; try { vista = localStorage.getItem('umbral_bienvenida') === '1'; } catch (_) { }
-    if (!/^\/inmuebles\/?$/.test(location.pathname) || location.search) return; // solo al entrar al listado (no estorba enlaces a un inmueble)
+    var rutaReal = window.UMBRAL_RUTA || location;
+    if (!/^\/inmuebles\/?$/.test(rutaReal.pathname) || rutaReal.search) return; // solo al entrar al listado (no estorba enlaces a un inmueble)
     // El botón "Explorar como invitado" del Inicio deja la marca 'umbral-ayuda': la ayuda sale cada vez que se entra por ahí.
     // Si se entra de otra forma, sale solo la primera vez (como antes).
     var pedida = false; try { pedida = sessionStorage.getItem('umbral-ayuda') === '1'; sessionStorage.removeItem('umbral-ayuda'); } catch (_) { }

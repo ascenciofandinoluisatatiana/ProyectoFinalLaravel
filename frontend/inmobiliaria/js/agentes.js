@@ -155,6 +155,11 @@
             f.name.value = a.nombre;
             f.telefono.value = a.telefono || '';
             $('e-correo').value = a.email;
+            $('e-respaldo').value = a.respaldo || '';
+            $('e-respaldo-nota').textContent = a.respaldo
+                ? 'Para cambiarlo, borra el correo y escribe otro.'
+                : 'Este agente aún no tiene correo de respaldo. Agrégalo aquí o él mismo desde su perfil.';
+            $('e-correo-aviso').hidden = true;
             $('d-editar-error').hidden = true;
             $('d-editar').showModal();
             return;
@@ -199,6 +204,10 @@
             I.toast(r.message);
             await cargar();
         } catch (err) { error.textContent = err.message; error.hidden = false; }
+    });
+
+    $('e-correo').addEventListener('input', function () {
+        $('e-correo-aviso').hidden = !editando || this.value.trim().toLowerCase() === String(editando.email).toLowerCase();
     });
 
     $('d-editar-form').addEventListener('submit', async function (e) {

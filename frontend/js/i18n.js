@@ -76,7 +76,7 @@
         if (!IDIOMAS[codigo]) codigo = 'es';
 
         try {
-            var respuesta = await fetch('./i18n/' + codigo + '.json', {
+            var respuesta = await fetch('/i18n/' + codigo + '.json', {
                 cache: 'no-store'
             });
 

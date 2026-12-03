@@ -3351,3 +3351,26 @@ html::-webkit-scrollbar-thumb:active,
         background-repeat: no-repeat;
     }
 }
+
+/* =========================================================
+   Hero en celular y tablet angosta: la foto cubre TODO el hero (antes quedaba solo abajo, tenue y borrosa).
+   Un velo degradado oscuro/claro deja leer el texto arriba y deja ver la foto nítida abajo.
+   ========================================================= */
+@media (max-width: 900px) {
+    :root .hero-inicio::before { opacity: 1; }
+}
+@media (max-width: 700px) {
+    :root .hero-inicio::before {
+        background-image:
+            linear-gradient(180deg, rgba(239, 242, 250, .86) 0%, rgba(239, 242, 250, .66) 42%, rgba(239, 242, 250, .22) 72%, rgba(239, 242, 250, .34) 100%),
+            var(--foto-casa);
+        background-size: cover, cover;
+        background-position: center, 62% center;
+        background-repeat: no-repeat;
+    }
+    :root[data-theme="dark"] .hero-inicio::before {
+        background-image:
+            linear-gradient(180deg, rgba(9, 9, 11, .84) 0%, rgba(9, 9, 11, .60) 42%, rgba(9, 9, 11, .18) 72%, rgba(9, 9, 11, .42) 100%),
+            var(--foto-casa);
+    }
+}

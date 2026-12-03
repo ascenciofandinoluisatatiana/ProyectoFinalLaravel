@@ -13,7 +13,7 @@
     // conservan su flujo actual mientras se construyen sus paneles específicos.
     var RUTAS_POR_ROL = {
         administrador: '/panel-admin/dashboard.html',
-        soporte: 'panel.html',
+        soporte: '/panel.html',
         vendedor: '/vendedor/inicio.html',
         inmobiliaria: '/inmobiliaria/inicio.html',
         agente: '/agente/inicio.html'

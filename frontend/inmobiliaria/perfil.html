@@ -59,7 +59,7 @@
                                 <div class="v-campo"><label for="p-representante">Representante legal</label><input id="p-representante" name="representante_legal" type="text" maxlength="120" required></div>
                                 <div class="v-campo"><label for="p-telefono">Teléfono</label><input id="p-telefono" name="telefono" type="tel" maxlength="20" required></div>
                             </div>
-                            <p class="v-nota">El NIT y el correo no se pueden cambiar aquí porque fueron verificados. Si hay un error, escribe a soporte.</p>
+                            <p class="v-nota">El NIT no se puede cambiar aquí porque fue verificado. Si hay un error, escribe a soporte. El correo se cambia en la tarjeta «Correo principal», más abajo.</p>
                             <p class="v-nota i-error" id="d-empresa-error" hidden></p>
                             <div class="v-form-pie"><button type="submit" class="v-btn v-btn-principal"><i class="fa-solid fa-check"></i> Guardar cambios</button></div>
                         </form>
@@ -78,6 +78,7 @@
                     </section>
                 </div>
             </div>
+            <div id="respaldo-correo"></div>
         </main>
     </div>
 

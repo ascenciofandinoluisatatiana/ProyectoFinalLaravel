@@ -206,7 +206,7 @@
 
     /* ---------- ¿Esta carga lleva telón? ---------- */
     function areaActual() {
-        var ruta = location.pathname;
+        var ruta = (window.UMBRAL_RUTA || location).pathname;
         var seg = (ruta.split('/')[1] || '');
         if (!seg || /\.html$/.test(seg)) seg = 'raiz';
         if (/login|restablecer|espera/.test(ruta)) seg += ':acceso';
@@ -270,7 +270,7 @@
         if (!h || h.charAt(0) === '#' || /^(mailto:|tel:|javascript:|whatsapp:|sms:)/i.test(h)) return;
         var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
         if (u.origin !== location.origin) return;
-        if (u.pathname === location.pathname && u.search === location.search) return;
+        if (u.pathname === (window.UMBRAL_RUTA || location).pathname && u.search === (window.UMBRAL_RUTA || location).search) return;
         if (/\.(pdf|zip|rar|docx?|xlsx?|csv|png|jpe?g|webp|gif|mp4)$/i.test(u.pathname)) return;
         setTimeout(function () {
             if (e.defaultPrevented || capa) return;               // otro código se encargó del clic (no es un cambio de página)

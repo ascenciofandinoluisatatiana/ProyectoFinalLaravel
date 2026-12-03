@@ -435,6 +435,13 @@
 
     // Animaciones y transiciones de todas las páginas del panel (archivo aparte: js/animaciones.js)
     var animaciones = document.createElement('script');
-    animaciones.src = 'js/animaciones.js';
+    animaciones.src = '/panel-admin/js/animaciones.js';
     document.head.appendChild(animaciones);
+})();
+
+/* Correo de respaldo: aviso arriba del panel y tarjeta del perfil (archivo aparte: js/respaldo-correo.js) */
+(function () {
+    var s = document.createElement('script');
+    s.src = '/js/respaldo-correo.js?v=1';
+    document.head.appendChild(s);
 })();

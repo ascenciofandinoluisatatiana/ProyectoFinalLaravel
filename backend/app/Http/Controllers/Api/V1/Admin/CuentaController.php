@@ -78,6 +78,8 @@ class CuentaController extends Controller
         $usuario->password = $datos['password'];
         $usuario->save();
 
+        \App\Services\AvisosCuenta::anotarClave($request, $usuario, 'Cambió su contraseña desde su perfil');
+
         return response()->json(['mensaje' => 'Contraseña actualizada correctamente.']);
     }
 
@@ -189,12 +191,11 @@ class CuentaController extends Controller
             }
         }
 
-        // El correo es con el que se inicia sesión: para cambiarlo se confirma con la contraseña actual
-        $cambiaCorreo = $datos['email'] !== mb_strtolower((string) $usuario->email);
-        if ($cambiaCorreo && ! Hash::check((string) ($datos['clave_actual'] ?? ''), $usuario->password)) {
+        // El correo es con el que se inicia sesión: se cambia solo desde "Correo principal" (contraseña + código al correo nuevo)
+        if ($datos['email'] !== mb_strtolower((string) $usuario->email)) {
             return response()->json([
-                'message' => 'La contraseña actual no es correcta.',
-                'errors' => ['clave_actual' => ['La contraseña actual no es correcta.']],
+                'message' => 'Para cambiar tu correo usa el cuadro "Correo principal": te enviamos un código al correo nuevo.',
+                'errors' => ['email' => ['Para cambiar tu correo usa el cuadro "Correo principal": te enviamos un código al correo nuevo.']],
             ], 422);
         }
 

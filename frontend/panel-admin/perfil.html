@@ -239,6 +239,8 @@
                         <span>El rol y el estado de esta cuenta solo se cambian desde
                         <a href="#" data-ir="usuarios">Gestión de usuarios</a>.</span>
                     </p>
+
+                    <div id="respaldo-correo"></div>
                 </div>
             </main>
 
@@ -267,7 +269,8 @@
                 </div>
                 <div class="pf-campo">
                     <label for="campo-correo">Correo</label>
-                    <input id="campo-correo" type="email" maxlength="150" autocomplete="email">
+                    <input id="campo-correo" type="email" maxlength="150" autocomplete="email" readonly>
+                    <small class="pf-ayuda">Para cambiar el correo usa el cuadro «Correo principal», más abajo en esta página.</small>
                     <small class="pf-error-campo" id="error-correo" role="alert"></small>
                 </div>
                 <div class="pf-campo">

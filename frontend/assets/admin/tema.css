@@ -196,7 +196,7 @@ html:not([data-theme="light"]) .marca-img { filter: brightness(1.9) saturate(1.1
 .tema-boton:hover { background: var(--ad-soft); border-color: var(--ad-primary2); }
 .tema-boton i { position: absolute; transition: transform .4s ease, opacity .4s ease; }
 html[data-theme="dark"] .tema-boton .icono-luna { transform: translateY(120%) rotate(-60deg); opacity: 0; }
-html[data-theme="dark"] .tema-boton .icono-sol { color: #fbbf24; }
+html[data-theme="dark"] .tema-boton .icono-sol { color: #d4b062; }
 html[data-theme="light"] .tema-boton .icono-sol { transform: translateY(-120%) rotate(60deg); opacity: 0; }
 html[data-theme="light"] .tema-boton .icono-luna { color: #7e22ce; }
 
@@ -586,7 +586,7 @@ html .pf-lista { padding: 6px 18px 10px; }
 html footer.border-t { padding-top: 12px; padding-bottom: 12px; }
 
 /* ---------- Barra de desplazamiento fina y estable ---------- */
-html { scrollbar-gutter: stable; --ad-scroll: #d4af37; --ad-scroll-hover: #e8c860; }
+html { scrollbar-gutter: stable; --ad-scroll: #d4b062; --ad-scroll-hover: #e3c985; }
 html[data-theme="light"] { --ad-scroll: #9333ea; --ad-scroll-hover: #7e22ce; }
 
 html::-webkit-scrollbar, html ::-webkit-scrollbar { width: 12px; height: 12px; }
@@ -716,3 +716,9 @@ html td span[class*="rounded-full"], html td a[class*="rounded-full"] { white-sp
 @media (max-width: 420px) { .admin-idiomas { height: 38px; } .admin-idiomas button { padding: 0 8px; } }
 /* Celular: con los botones ES / EN la barra no alcanza; el título ya está grande en cada página */
 @media (max-width: 420px) { html .barra-titulo { display: none; } html .barra-sup .ml-auto { margin-left: auto; } }
+
+/* Avisos (toast): nunca más anchos que la pantalla (en celulares de 320 px se cortaban a la izquierda) */
+.w-80 { max-width: calc(100vw - 2rem); }
+
+/* Subtítulo de la marca en modo noche: morado claro para que se lea sobre el fondo oscuro */
+html[data-theme="dark"] .marca-txt em { color: #c084fc; }

@@ -114,7 +114,7 @@
         'Lo que hacen dentro de su panel.': 'What they do inside their panel.', 'Aquí aparecerá cada inicio de sesión (se guardan desde ahora en adelante).': 'Every login will appear here (saved from now on).',
         'Aquí aparecerán los intentos fallidos, los bloqueos y los cambios de contraseña.': 'Failed attempts, lockouts and password changes will appear here.',
         'Aparecerán aquí cuando este panel empiece a registrar sus acciones.': 'They will appear here when this panel starts recording its actions.',
-        'Intento de acceso fallido': 'Failed login attempt', 'Cuenta bloqueada': 'Account locked', 'Pidió recuperar su contraseña': 'Requested password recovery', 'Cambió su contraseña': 'Changed their password',
+        'Intento de acceso fallido': 'Failed login attempt', 'Cuenta bloqueada': 'Account locked', 'Cambió su correo de respaldo': 'Changed their backup email', 'Pidió recuperar su contraseña': 'Requested password recovery', 'Cambió su contraseña': 'Changed their password',
         'Se le envió enlace de contraseña': 'A password link was sent to them', 'Inicio de sesión': 'Login', 'Creó una cuenta': 'Created an account', 'Editó una cuenta': 'Edited an account',
         'Eliminó una cuenta': 'Deleted an account', 'Aprobó una verificación': 'Approved a verification', 'Rechazó una verificación': 'Rejected a verification', 'Envió enlace de contraseña': 'Sent a password link',
         'Editó su perfil': 'Edited their profile', 'Cambió las publicaciones gratis de cuentas nuevas': 'Changed the free listings for new accounts',

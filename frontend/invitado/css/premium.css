@@ -246,13 +246,13 @@
 
     /* tarjeta premium */
     .pcard.is-prem {
-      border: 1.5px solid #f5c451;
+      border: 1.5px solid #e3c985;
       box-shadow: 0 12px 32px rgba(212, 176, 98, .22)
     }
 
     .pcard.is-prem:hover {
       transform: translateY(-6px);
-      box-shadow: 0 0 0 1px #f5c451, 0 22px 46px rgba(212, 176, 98, .4)
+      box-shadow: 0 0 0 1px #e3c985, 0 22px 46px rgba(212, 176, 98, .4)
     }
 
     .pcard.is-prem .price {
@@ -260,7 +260,7 @@
     }
 
     .pcard.is-prem .mini-seller .avatar {
-      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px #f5c451
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px #e3c985
     }
 
     /* ver más */
@@ -537,7 +537,7 @@
     }
 
     [data-theme="dark"] .b-prem {
-      background: #f5c451;
+      background: #e3c985;
       color: #140826
     }
 
@@ -681,7 +681,7 @@
     }
 
     [data-theme="light"] .b-prem {
-      background: #f5c451;
+      background: #e3c985;
       color: #140826
     }
 

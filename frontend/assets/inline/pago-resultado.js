@@ -12,7 +12,7 @@
     var parametros = new URLSearchParams(window.location.search);
     var id = parametros.get('id');
     var ref = parametros.get('ref');
-    var payu = parametros.has('referenceCode') ? window.location.search.slice(1) : null;
+    var payu = parametros.has('referenceCode') ? (window.UMBRAL_RUTA || window.location).search.slice(1) : null;
     var intentos = 0;
     var caja = document.getElementById('r-tarjeta');
 

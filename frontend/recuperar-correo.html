@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recuperar mi correo · Umbral</title>
+    <link rel="icon" type="image/png" href="/img/icono.png">
+
+    <!-- Tema guardado (misma clave que el resto del sitio). Sin tema guardado empieza en oscuro. -->
+    <script src="/assets/inline/tema-restablecer.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root, html[data-theme="dark"] {
+            --fondo: #0b0810; --tarjeta: #121016; --texto: #ffffff; --suave: #a1a1aa;
+            --borde: #2a2433; --campo: #0b0810; --oro1: #e8c860; --oro2: #b8902a; --sobre-oro: #1a1206;
+            --ok: #34d399; --error: #f87171; --sombra: 0 24px 70px rgba(0,0,0,.55); color-scheme: dark;
+        }
+        html[data-theme="light"] {
+            --fondo: #faf7ff; --tarjeta: #ffffff; --texto: #1a1026; --suave: #6b6280;
+            --borde: #e9ddf7; --campo: #faf7ff; --oro1: #9333ea; --oro2: #7e22ce; --sobre-oro: #ffffff;
+            --ok: #047857; --error: #b91c1c; --sombra: 0 24px 70px rgba(126,34,206,.16); color-scheme: light;
+        }
+        * { box-sizing: border-box; }
+        html { scrollbar-gutter: stable; }
+        body {
+            margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--texto);
+            background: radial-gradient(900px 500px at 80% -10%, color-mix(in srgb, var(--oro1) 14%, transparent), transparent 60%), var(--fondo);
+        }
+        .caja {
+            width: 100%; max-width: 440px; padding: 34px 30px; border-radius: 22px;
+            background: var(--tarjeta); border: 1px solid var(--borde);
+        }
+        .marca { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+        .marca img { height: 44px; width: auto; }
+        .marca strong { display: block; letter-spacing: .35em; font-size: 1.05rem; }
+        .marca em { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: .95rem; color: var(--oro1); }
+        .titulo { margin: 0 0 6px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; font-weight: 600; line-height: 1.15; }
+        .sub { margin: 0 0 22px; color: var(--suave); font-size: .95rem; line-height: 1.5; }
+        .etiqueta { display: block; margin: 14px 0 6px; font-size: .85rem; font-weight: 600; }
+        .campo {
+            display: flex; align-items: center; gap: 10px; padding: 0 12px; height: 48px;
+            border-radius: 12px; border: 1px solid var(--borde); background: var(--campo);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .campo:focus-within { border-color: var(--oro1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--oro1) 22%, transparent); }
+        .campo svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; font-size: .95rem; }
+        .campo input::placeholder { color: var(--suave); opacity: .8; }
+        .ojo { border: 0; background: transparent; cursor: pointer; padding: 4px; display: grid; place-items: center; }
+        .mensaje { margin: 16px 0 0; padding: 11px 14px; border-radius: 12px; font-size: .88rem; font-weight: 600; line-height: 1.4; border: 1px solid; }
+        .mensaje[hidden] { display: none; }
+        .mensaje.error { color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, transparent); background: color-mix(in srgb, var(--error) 10%, transparent); }
+        .mensaje.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+        .boton {
+            display: inline-flex; align-items: center; justify-content: center; width: 100%; margin-top: 22px; height: 50px;
+            border: 0; border-radius: 12px; cursor: pointer; text-decoration: none;
+            font: inherit; font-weight: 800; letter-spacing: .08em; font-size: .9rem;
+            color: var(--sobre-oro); background: linear-gradient(135deg, var(--oro1), var(--oro2));
+            transition: transform .15s, filter .2s;
+        }
+        .boton:hover { filter: brightness(1.08); }
+        .boton:active { transform: scale(.98); }
+        .boton:disabled { opacity: .6; cursor: not-allowed; }
+        .listo { text-align: center; }
+        .listo[hidden] { display: none; }
+        .listo .icono { width: 64px; height: 64px; margin: 4px auto 14px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 14%, transparent); }
+        .listo .icono svg { width: 30px; height: 30px; fill: none; stroke: var(--ok); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        .listo p { margin: 0; color: var(--suave); line-height: 1.5; }
+        .listo .icono-error { background: color-mix(in srgb, var(--error) 14%, transparent); }
+        .listo .icono-error svg { stroke: var(--error); }
+        form[hidden] { display: none; }
+
+        /* Barra de desplazamiento fina: dorada en noche, morada en día */
+        html::-webkit-scrollbar, html ::-webkit-scrollbar { width: 12px; height: 12px; }
+        html::-webkit-scrollbar-track, html ::-webkit-scrollbar-track { background: transparent; }
+        html::-webkit-scrollbar-thumb, html ::-webkit-scrollbar-thumb { background: var(--oro1); background-clip: padding-box; border: 4px solid transparent; border-radius: 999px; }
+        html::-webkit-scrollbar-thumb:hover, html ::-webkit-scrollbar-thumb:hover { border-width: 2px; }
+    
+        /* ---- Cabecera con flecha ---- */
+        .cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .cabecera .marca { margin: 0; }
+        .atras {
+            flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+            border: 1px solid var(--borde); background: var(--campo); color: var(--texto); text-decoration: none; padding: 0;
+            transition: border-color .2s, transform .15s, background .2s;
+        }
+        .atras:hover { border-color: var(--oro1); transform: translateX(-2px); }
+        .atras svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        .atras[hidden] { display: none; }
+
+        /* ---- Tarjeta con detalle dorado/morado arriba ---- */
+        .caja { position: relative; overflow: hidden; box-shadow: var(--sombra); }
+        .caja::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--oro1), var(--oro2)); }
+
+        /* ---- Insignia con icono ---- */
+        .insignia {
+            width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 16px;
+            background: color-mix(in srgb, var(--oro1) 14%, transparent); border: 1px solid color-mix(in srgb, var(--oro1) 35%, transparent);
+        }
+        .insignia svg { width: 26px; height: 26px; fill: none; stroke: var(--oro1); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* ---- Opciones del inicio ---- */
+        .opciones { display: grid; gap: 12px; margin-top: 4px; }
+        .opcion {
+            display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; border-radius: 16px; cursor: pointer;
+            border: 1px solid var(--borde); background: var(--campo); color: var(--texto); font: inherit;
+            transition: border-color .2s, transform .15s, box-shadow .2s;
+        }
+        .opcion:hover { border-color: var(--oro1); transform: translateY(-2px); box-shadow: 0 10px 26px color-mix(in srgb, var(--oro1) 16%, transparent); }
+        .opcion .ico {
+            flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+            background: color-mix(in srgb, var(--oro1) 14%, transparent);
+        }
+        .opcion .ico svg { width: 22px; height: 22px; fill: none; stroke: var(--oro1); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .opcion .tx { flex: 1; min-width: 0; }
+        .opcion strong { display: block; font-size: .98rem; margin-bottom: 3px; }
+        .opcion span.d { display: block; color: var(--suave); font-size: .85rem; line-height: 1.4; }
+        .opcion .flecha { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--suave); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s, stroke .2s; }
+        .opcion:hover .flecha { transform: translateX(3px); stroke: var(--oro1); }
+        .nota {
+            margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; font-size: .84rem; line-height: 1.45; color: var(--suave);
+            background: color-mix(in srgb, var(--oro1) 7%, transparent); border: 1px dashed var(--borde);
+        }
+
+        /* ---- Pasos ---- */
+        .paso[hidden] { display: none; }
+        .pasos { display: flex; align-items: center; gap: 6px; margin: 0 0 18px; }
+        .pasos i { height: 5px; flex: 1; border-radius: 99px; background: var(--borde); transition: background .3s; }
+        .pasos i.on { background: linear-gradient(90deg, var(--oro1), var(--oro2)); }
+        .pasos span { flex: none; margin-left: 6px; font-size: .78rem; font-weight: 700; color: var(--suave); }
+        .codigo input { letter-spacing: .5em; font-weight: 700; font-size: 1.25rem; text-align: center; }
+        .codigo { height: 56px; }
+
+        /* ---- Botones con cuenta regresiva ---- */
+        .boton.en-espera { background: var(--campo); color: var(--suave); border: 1px solid var(--borde); opacity: 1; filter: none; cursor: not-allowed; }
+        .boton.en-espera .txt { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+        .boton.secundario { background: transparent; color: var(--oro1); border: 1.5px solid var(--oro1); margin-top: 12px; }
+        .boton.secundario.en-espera { color: var(--suave); border: 1px solid var(--borde); background: var(--campo); }
+        .boton.secundario:hover { background: color-mix(in srgb, var(--oro1) 10%, transparent); }
+        .boton[hidden], .enlace-suave[hidden] { display: none; }
+        .enlace-suave { display: block; width: 100%; margin-top: 14px; text-align: center; background: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: .88rem; color: var(--oro1); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+    </style>
+</head>
+<body data-pagina="recuperar-correo">
+    <main class="caja">
+        <div class="cabecera">
+            <a class="atras" id="atras" href="/index.html?login=1" aria-label="Atrás" title="Atrás">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            </a>
+            <div class="marca">
+                <img src="/img/icono.png" alt="Umbral">
+                <span>
+                    <strong>UMBRAL</strong>
+                    <em>El paso hacia un nuevo hogar.</em>
+                </span>
+            </div>
+        </div>
+
+        <!-- Inicio: qué necesita la persona -->
+        <section class="paso" id="p-inicio">
+            <div class="insignia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+            <h1 class="titulo">Recupera tu correo</h1>
+            <p class="sub">Para ayudarte usamos tu <b>correo de respaldo</b>, el que agregaste a tu cuenta.</p>
+            <div class="opciones">
+                <button type="button" class="opcion" data-ir="p-recordar">
+                    <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2 2m-5 1 2 2"/></svg></span>
+                    <span class="tx"><strong>No recuerdo cuál es mi correo</strong><span class="d">Te lo enviamos a tu correo de respaldo.</span></span>
+                    <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
+                <button type="button" class="opcion" data-ir="p-cambiar-1">
+                    <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                    <span class="tx"><strong>Ya no tengo acceso a mi correo</strong><span class="d">Lo cambias por uno nuevo con dos códigos de verificación. Tu contraseña no cambia.</span></span>
+                    <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
+            </div>
+            <p class="nota">¿Eres agente de una inmobiliaria? Tu inmobiliaria cambia tu correo desde su panel.</p>
+        </section>
+
+        <!-- A) Recordar el correo -->
+        <section class="paso" id="p-recordar" hidden>
+            <div class="insignia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2 2m-5 1 2 2"/></svg></div>
+            <h1 class="titulo">¿Cuál es mi correo?</h1>
+            <p class="sub">Escribe tu correo de respaldo y te enviamos ahí el correo con el que inicias sesión.</p>
+            <form data-form="recordar" novalidate autocomplete="off">
+                <label class="etiqueta" for="r-respaldo">Correo de respaldo</label>
+                <div class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="text" inputmode="email" id="r-respaldo" name="respaldo_a" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="otro@correo.com"></div>
+                <p class="mensaje" role="alert" hidden></p>
+                <button type="submit" class="boton" data-espera="recordar" data-texto="ENVIAR MI CORREO" data-pre="Podrás reenviar en"><span class="txt">ENVIAR MI CORREO</span></button>
+            </form>
+            <a class="boton secundario" id="r-iniciar" href="/index.html?login=1" hidden>Iniciar sesión</a>
+        </section>
+
+        <!-- B-1) Código al correo de respaldo -->
+        <section class="paso" id="p-cambiar-1" hidden>
+            <div class="pasos" aria-label="Paso 1 de 4"><i class="on"></i><i></i><i></i><i></i><span>Paso 1 de 4</span></div>
+            <div class="insignia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+            <h1 class="titulo">Cambiar mi correo</h1>
+            <p class="sub">Escribe tu correo de respaldo. Te enviamos un código para comprobar que eres tú.</p>
+            <form data-form="cambiar-1" novalidate autocomplete="off">
+                <label class="etiqueta" for="c-respaldo">Correo de respaldo</label>
+                <div class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="text" inputmode="email" id="c-respaldo" name="respaldo_b" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="otro@correo.com"></div>
+                <p class="mensaje" role="alert" hidden></p>
+                <button type="submit" class="boton" data-espera="cambiar-1" data-texto="ENVIAR CÓDIGO" data-pre="Podrás pedir otro en"><span class="txt">ENVIAR CÓDIGO</span></button>
+            </form>
+            <button type="button" class="enlace-suave" id="c-tengo" hidden>Ya tengo mi código</button>
+        </section>
+
+        <!-- B-2) Código del respaldo -->
+        <section class="paso" id="p-cambiar-2" hidden>
+            <div class="pasos" aria-label="Paso 2 de 4"><i class="on"></i><i class="on"></i><i></i><i></i><span>Paso 2 de 4</span></div>
+            <div class="insignia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h1 class="titulo">Escribe el código</h1>
+            <p class="sub">Si ese correo es de una cuenta, te enviamos un código de 6 dígitos. Vence en 15 minutos. Revisa también la carpeta de spam.</p>
+            <form data-form="cambiar-2" novalidate autocomplete="off">
+                <label class="etiqueta" for="c-codigo1">Código</label>
+                <div class="campo codigo"><input type="text" inputmode="numeric" maxlength="6" id="c-codigo1" autocomplete="one-time-code" placeholder="000000"></div>
+                <p class="mensaje" role="alert" hidden></p>
+                <button type="submit" class="boton">CONTINUAR</button>
+            </form>
+            <button type="button" class="boton secundario" data-reenviar="1" data-espera="cambiar-1" data-texto="REENVIAR CÓDIGO" data-pre="Podrás pedir otro en"><span class="txt">REENVIAR CÓDIGO</span></button>
+        </section>
+
+        <!-- B-3) Correo nuevo -->
+        <section class="paso" id="p-cambiar-3" hidden>
+            <div class="pasos" aria-label="Paso 3 de 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><span>Paso 3 de 4</span></div>
+            <div class="insignia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+            <h1 class="titulo">Tu correo nuevo</h1>
+            <p class="sub">Escribe el correo que quieres usar desde ahora. Te enviamos un código a ese correo.</p>
+            <form data-form="cambiar-3" novalidate autocomplete="off">
+                <label class="etiqueta" for="c-nuevo">Correo nuevo</label>
+                <div class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="text" inputmode="email" id="c-nuevo" name="correo_nuevo_b" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nuevo@correo.com"></div>
+                <p class="mensaje" role="alert" hidden></p>
+                <button type="submit" class="boton">ENVIAR CÓDIGO</button>
+            </form>
+        </section>
+
+        <!-- B-4) Código del correo nuevo -->
+        <section class="paso" id="p-cambiar-4" hidden>
+            <div class="pasos" aria-label="Paso 4 de 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><span>Paso 4 de 4</span></div>
+            <div class="insignia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h1 class="titulo">Último paso</h1>
+            <p class="sub" id="c-aviso-4">Escribe el código que enviamos a tu correo nuevo.</p>
+            <form data-form="cambiar-4" novalidate autocomplete="off">
+                <label class="etiqueta" for="c-codigo2">Código</label>
+                <div class="campo codigo"><input type="text" inputmode="numeric" maxlength="6" id="c-codigo2" autocomplete="one-time-code" placeholder="000000"></div>
+                <p class="mensaje" role="alert" hidden></p>
+                <button type="submit" class="boton">CAMBIAR MI CORREO</button>
+            </form>
+        </section>
+
+        <!-- Final -->
+        <section class="paso listo" id="p-listo" hidden>
+            <div class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+            <h1 class="titulo" id="listo-titulo">¡Listo!</h1>
+            <p id="listo-texto"></p>
+            <a class="boton" href="/index.html?login=1">Iniciar sesión</a>
+        </section>
+    </main>
+
+    <script src="/js/recuperar-correo.js?v=2"></script>
+</body>
+</html>

@@ -25,9 +25,10 @@
   <link rel="stylesheet" href="/invitado/css/detalle-extra.css">
   <link rel="stylesheet" href="/invitado/css/filtros-flotantes.css">
   <link rel="stylesheet" href="/invitado/css/contacto-rapido.css">
-  <link rel="stylesheet" href="/invitado/css/movil-app.css?v=9">
+  <link rel="stylesheet" href="/invitado/css/movil-app.css?v=10">
   <link rel="stylesheet" href="/invitado/css/letra.css?v=1">
   <link rel="stylesheet" href="/invitado/css/contraste.css?v=1">
+  <link rel="stylesheet" href="/invitado/css/acceso.css?v=1">
 </head>
 
 <body>
@@ -49,6 +50,7 @@
         <a data-nav="calc"><i class="fa-solid fa-calculator"></i><span data-i18n="nav_calc"></span></a>
         <a data-nav="sellers"><i class="fa-solid fa-address-card"></i><span data-i18n="nav_sellers"></span></a>
         <a href="#" id="descargarApp"><i class="fa-solid fa-mobile-screen-button"></i><span data-i18n="nav_app"></span></a>
+        <a class="nav-salir" href="/index.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span data-i18n="exit"></span></a>
       </nav>
       <div class="guest-card">
         <h4><i class="fa-solid fa-user-clock"></i> <span data-i18n="guest_mode"></span></h4>
@@ -81,11 +83,9 @@
         </select>
         <div class="si si-compacto" id="si-invitado"></div>
         <button class="icon-btn" id="themeBtn" title="Tema"><i class="fa-solid fa-moon"></i></button>
-        <a class="btn btn-ghost btn-sm" href="/index.html?auth=login" style="white-space:nowrap" aria-label="Iniciar sesión"
-          title="Iniciar sesión" data-i18n-aria="login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span data-i18n="login"></span></a>
-        <a class="btn btn-ghost btn-sm" id="exitBtn" href="/index.html" style="white-space:nowrap;color:var(--primary)"
-          aria-label="Salir" title="Salir" data-i18n-aria="exit"><i class="fa-solid fa-arrow-right-from-bracket"
-            aria-hidden="true"></i><span data-i18n="exit"></span></a>
+        <div class="acc-grupo">
+          <a class="acc-btn acc-salir" href="/index.html" aria-label="Salir" title="Salir" data-i18n-aria="exit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></a>
+        </div>
       </header>
 
       <main class="content">
@@ -225,17 +225,18 @@
   <script src="/invitado/js/actividad.js"></script>
   <script src="/invitado/js/modales.js"></script>
   <script src="/invitado/js/eventos.js"></script>
-  <script src="/invitado/js/mejoras.js"></script>
-  <script src="/invitado/js/rutas.js"></script>
+  <script src="/invitado/js/mejoras.js?v=2"></script>
+  <script src="/invitado/js/rutas.js?v=2"></script>
   <script src="/invitado/js/hero-visual.js"></script>
   <script src="/invitado/js/comercial.js"></script>
-  <script src="/invitado/js/experiencia.js?v=2"></script>
+  <script src="/invitado/js/experiencia.js?v=3"></script>
   <script src="/invitado/js/chatbot.js"></script>
   <script src="/invitado/js/novedades.js"></script>
   <script src="/invitado/js/detalle-extra.js"></script>
   <script src="/invitado/js/filtros-flotantes.js"></script>
   <script src="/invitado/js/contacto-rapido.js"></script>
   <script src="/invitado/js/letra.js?v=1"></script>
+  <script src="/invitado/js/acceso.js?v=1"></script>
   <script src="/invitado/js/movil-app.js?v=4"></script>
   <script src="/js/efectos.js"></script>
   <script src="/js/hero.js"></script>

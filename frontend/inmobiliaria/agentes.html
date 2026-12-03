@@ -83,6 +83,7 @@
             <div class="v-form-rejilla">
                 <div class="v-campo ancho"><label for="a-nombre">Nombre completo</label><input id="a-nombre" name="name" type="text" maxlength="120" required></div>
                 <div class="v-campo"><label for="a-correo">Correo (será su usuario)</label><input id="a-correo" name="email" type="email" maxlength="150" required></div>
+                <div class="v-campo"><label for="a-respaldo">Correo de respaldo (distinto del correo)</label><input id="a-respaldo" name="correo_respaldo" type="email" maxlength="255" required></div>
                 <div class="v-campo"><label for="a-telefono">Teléfono</label><input id="a-telefono" name="telefono" type="tel" maxlength="20" required></div>
                 <div class="v-campo"><label for="a-tipo">Tipo de documento</label>
                     <select id="a-tipo" name="tipo_documento"><option value="CC">Cédula de ciudadanía</option></select></div>
@@ -108,7 +109,9 @@
             <div class="v-form-rejilla">
                 <div class="v-campo ancho"><label for="e-nombre">Nombre completo</label><input id="e-nombre" name="name" type="text" maxlength="120" required></div>
                 <div class="v-campo"><label for="e-telefono">Teléfono</label><input id="e-telefono" name="telefono" type="tel" maxlength="20" required></div>
-                <div class="v-campo"><label for="e-correo">Correo</label><input id="e-correo" type="email" readonly></div>
+                <div class="v-campo"><label for="e-correo">Correo principal</label><input id="e-correo" name="email" type="email" maxlength="150" autocomplete="off" required></div>
+                <div class="v-campo ancho"><label for="e-respaldo">Correo de respaldo</label><input id="e-respaldo" name="correo_respaldo" type="email" maxlength="255" autocomplete="off"><small class="v-nota" id="e-respaldo-nota"></small></div>
+                <div class="v-campo ancho" id="e-correo-aviso" hidden><p class="v-nota">Si cambias el correo principal, enviamos a ese correo un enlace para que el agente elija su contraseña, y avisamos al correo anterior.</p></div>
             </div>
             <p class="v-nota i-error" id="d-editar-error" hidden></p>
             <div class="v-form-pie">

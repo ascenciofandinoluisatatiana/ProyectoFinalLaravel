@@ -1,7 +1,8 @@
 /* ============================================================================
    UMBRAL · Ocultar la ruta de la barra de direcciones
-   Nginx lo añade a cada página HTML (sub_filter). En la barra solo se ve el dominio.
-   - Invitado (/inmuebles...) NO se oculta: su dirección se queda visible.
+   Nginx lo añade al PRINCIPIO de cada página HTML (sub_filter), antes que cualquier otro script. En la barra solo se ve el dominio.
+   - Todas las páginas se ocultan (también el portal del invitado, la landing y los paneles).
+   - La dirección sola ("/") abre el portal del invitado (/inmuebles). Quien está en la app instalada pasa por modo-app.js.
    - La ruta real se guarda dentro de cada entrada del historial del navegador (history.state) y en sessionStorage.
      Si se recarga (F5 / Ctrl+Shift+R) o se usan los botones atrás / adelante, el navegador pide "/" y este script
      devuelve a la sección correspondiente (la sesión no se pierde).
@@ -12,9 +13,6 @@
 
     var CLAVE = 'umbral-ruta';
     var ruta = location.pathname;
-
-    // Invitado: se deja visible
-    if (/^\/(inmuebles|invitado)(\/|$)/.test(ruta)) return;
 
     function leer() { try { return sessionStorage.getItem(CLAVE); } catch (e) { return null; } }
     function guardar(valor) {
@@ -38,14 +36,12 @@
             location.replace(destino);
             return;
         }
-        guardar(null);   // entraron al inicio a propósito
-        return;
-    }
-
-    // /index.html → se ve solo el dominio (conserva ?login=1 y similares)
-    if (ruta === '/index.html') {
         guardar(null);
-        try { history.replaceState(history.state, '', '/' + location.search + location.hash); } catch (e) { }
+        // Quien escribe la dirección sola (sin ?auth=, ?login=, #...) llega directo al portal del invitado.
+        // La landing sigue en /index.html (a ella lleva el botón "Salir").
+        var instalada = false;
+        try { instalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { }
+        if (!instalada && !location.search && !location.hash) { location.replace('/inmuebles'); return; }
         return;
     }
 
@@ -97,14 +93,14 @@
     Buscador.prototype = BuscadorOriginal.prototype;
     window.URLSearchParams = Buscador;
 
-    // Se esconde cuando termina de leerse la página (así los archivos con ruta relativa ya cargaron)
+    // Se esconde al instante (este script es lo primero que carga la página).
+    // Todas las páginas llaman a sus archivos con ruta que empieza por "/", así que no dependen de la dirección de la barra.
     function esconder() {
         if (oculto) return;
         oculto = true;
         try { original.replaceState.call(history, conRuta(history.state), '', '/'); } catch (e) { }
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', esconder);
-    else esconder();
+    esconder();
 
     // Atrás / adelante dentro de la misma página (pestañas, filtros): se actualiza la ruta real
     window.addEventListener('popstate', function (e) {

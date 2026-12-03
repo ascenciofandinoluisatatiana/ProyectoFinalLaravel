@@ -242,7 +242,8 @@
             await cargar();
             $('d-cargando').hidden = true;
             $('d-panel').hidden = false;
-            var destino = location.hash && document.getElementById(location.hash.slice(1));
+            var hashReal = (window.UMBRAL_RUTA || location).hash;
+            var destino = hashReal && document.getElementById(hashReal.slice(1));
             if (destino) destino.scrollIntoView({ block: 'start' });
         } catch (err) {
             $('d-cargando').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>' + I.esc(err.message);

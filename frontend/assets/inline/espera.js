@@ -31,6 +31,19 @@
         el.innerHTML = '<i class="fa-solid ' + icono + '"></i>';
     }
 
+    // ── La verificación automática no alcanzó a decidir: pasó al equipo de soporte (24 a 48 horas) ──
+    var enSoporte = false;
+    function mostrarEnSoporte() {
+        if (enSoporte) return;
+        enSoporte = true;
+        ponerIcono('espera', 'fa-user-clock');
+        document.getElementById('titulo').textContent = nombre ? ('Hola, ' + nombre + ' — tu cuenta pasó a revisión de soporte') : 'Tu cuenta pasó a revisión de soporte';
+        document.getElementById('subtitulo').textContent = 'No pudimos confirmar tus datos automáticamente. El equipo de soporte los revisará en un plazo de 24 a 48 horas hábiles.';
+        document.getElementById('op-aprobada').classList.remove('activa');
+        document.getElementById('op-aprobada').classList.add('apagada');
+        document.getElementById('op-soporte').classList.add('activa');
+    }
+
     // ── Función que cambia la pantalla al estado aprobado ──
     function mostrarAprobado() {
         var titulo  = document.getElementById('titulo');
@@ -80,18 +93,20 @@
             } else if (datos.estado === 'inactivo') {
                 clearInterval(intervalo);
                 mostrarRechazado(datos.motivo);
+            } else if (datos.estado === 'pendiente' && datos.en_soporte) {
+                mostrarEnSoporte();   // sigue pendiente, pero ya lo tiene el equipo de soporte
             }
-            // Si sigue 'pendiente' o 'desconocido', no hacemos nada: seguimos esperando
+            // Si sigue 'pendiente' o 'desconocido', seguimos esperando
         })
         .catch(function() {
             // Fallo de red: no mostrar error, seguir intentando silenciosamente
         });
     }
 
-    // Primera verificación a los 5 segundos, luego cada 10
+    // Primera verificación a los 3 segundos, luego cada 4
     setTimeout(function() {
         verificarEstado();
-        intervalo = setInterval(verificarEstado, 10000);
-    }, 5000);
+        intervalo = setInterval(verificarEstado, 4000);
+    }, 3000);
 
 })();

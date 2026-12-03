@@ -126,6 +126,7 @@ Route::prefix('v1/admin')->middleware(['web', 'admin.api'])->group(function () {
     Route::put('membresias/planes-publicacion/{id}', [AdminPlanPublicacionController::class, 'actualizar'])->whereNumber('id');
     // Paquetes de publicación (1, 10, 20, 100...): el administrador los crea, edita y borra
     Route::get('membresias/paquetes-publicacion', [AdminPaquetePublicacionController::class, 'index']);
+    Route::get('membresias/paquetes-publicacion/compras', [AdminPaquetePublicacionController::class, 'compras']);
     Route::post('membresias/paquetes-publicacion', [AdminPaquetePublicacionController::class, 'crear']);
     Route::put('membresias/paquetes-publicacion/{id}', [AdminPaquetePublicacionController::class, 'actualizar'])->whereNumber('id');
     Route::delete('membresias/paquetes-publicacion/{id}', [AdminPaquetePublicacionController::class, 'eliminar'])->whereNumber('id');

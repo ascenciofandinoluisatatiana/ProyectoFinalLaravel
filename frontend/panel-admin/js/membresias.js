@@ -1,12 +1,11 @@
-/* UMBRAL — Pantalla "Membresías" del administrador.
-   API: GET /api/v1/admin/membresias            (cifras, planes y lista paginada)
-        POST /api/v1/admin/membresias/{id}/cancelar  (cancelar una membresía)
-        GET/POST /api/v1/admin/membresias/paquetes        (paquetes de inmobiliaria)
-        PUT/DELETE /api/v1/admin/membresias/paquetes/{id} (editar, activar/desactivar, borrar)
-        GET /api/v1/admin/membresias/compras-paquetes?page=  (compras de paquetes de inmobiliaria)
-        GET /api/v1/admin/membresias/compras-paquetes?rol=vendedor&page=  (compras de vendedores)
-        GET/POST /api/v1/admin/membresias/vendedor        (paquetes de vendedor)
-        PUT/DELETE /api/v1/admin/membresias/vendedor/{id} */
+/* UMBRAL — Pantalla "Membresías" del administrador: paquetes de publicación.
+   API: GET/POST /api/v1/admin/membresias/paquetes-publicacion           (catálogo: 1, 10, 20, 100...)
+        PUT/DELETE /api/v1/admin/membresias/paquetes-publicacion/{id}    (editar, activar/desactivar, borrar)
+        GET /api/v1/admin/membresias/paquetes-publicacion/compras?rol=&page=  (quién compró y cuánto le queda)
+        GET/PUT /api/v1/admin/membresias/gratis                          (publicaciones gratis de cuentas nuevas)
+        GET /api/v1/admin/membresias                                     (cifras e historial de pagos anteriores)
+        POST /api/v1/admin/membresias/{id}/cancelar
+        GET /api/v1/admin/membresias/compras-paquetes?page=              (compras del sistema anterior) */
 (function () {
     'use strict';
 
@@ -15,8 +14,6 @@
     var tablaVacia = document.getElementById('tabla-vacia');
     var paginaActual = 1;
     var temporizador = null;
-    var planesPrecio = {};       // precio de cada plan, para calcular el precio del paquete
-    var planesDias = {};         // días de cada plan
 
     var ESTADOS = {
         vigente:    { texto: 'Vigente',    clase: 'bg-emerald-500/10 text-emerald-300', punto: 'bg-emerald-400' },
@@ -146,8 +143,6 @@
         try {
             var d = await P.api('/membresias?' + parametros.toString());
             pintarResumen(d.resumen);
-            d.planes.forEach(function (p) { planesPrecio[p.plan] = Number(p.precio); planesDias[p.plan] = Number(p.dias); });
-            precioPrevio();
             dibujarFilas(d.datos);
             dibujarPaginacion(d);
             tablaVacia.classList.toggle('hidden', d.datos.length > 0);
@@ -158,249 +153,193 @@
         }
     }
 
-    /* ----- Paquetes (inmobiliaria y vendedor) ----- */
+    /* ----- Paquetes de publicación (catálogo que ven vendedores e inmobiliarias) ----- */
     function $(id) { return document.getElementById(id); }
+    var plural = function (n, uno, varios) { return conPuntos(n) + ' ' + (n === 1 ? uno : varios); };
 
-    // Cada gestor maneja una lista de paquetes: tarjetas, ventana de crear/editar, activar y borrar
-    function gestor(cfg) {
-        var lista = [];
-        var editando = null;
-        var fondo = $(cfg.p + '-fondo');
+    var paquetes = [];
+    var editando = null;
+    var fondo = $('pp-fondo');
+    var CAMPOS = ['nombre', 'cantidad', 'dias', 'precio'];
 
-        function buscar(id) { return lista.filter(function (q) { return String(q.id) === String(id); })[0]; }
+    function buscarPaquete(id) { return paquetes.filter(function (q) { return String(q.id) === String(id); })[0]; }
 
-        function pintar() {
-            var cont = $(cfg.contenedor);
-            if (!lista.length) {
-                cont.innerHTML = '<p class="pq-vacio" style="grid-column:1/-1">Aún no hay paquetes. Crea el primero con «Nuevo paquete».</p>';
-                return;
-            }
-            cont.innerHTML = lista.map(function (q) {
-                var t = cfg.tarjeta(q);
-                return '<div class="pq-card' + (q.activa ? '' : ' pq-off') + '">' +
-                    '<span class="pq-ico"><i class="fa-solid ' + cfg.icono + '"></i></span>' +
-                    '<div class="pq-cuerpo">' +
-                        '<p class="pq-nombre">' + P.esc(q.nombre) + '<span class="pq-chip' + (q.activa ? '' : ' off') + '">' + (q.activa ? 'Activo' : 'Inactivo') + '</span></p>' +
-                        '<p class="pq-meta">' + t.linea1 + '</p>' +
-                        '<p class="pq-meta">' + t.linea2 + '</p>' +
+    function pintarPaquetes() {
+        var cont = $('paquetes-pub');
+        if (!paquetes.length) {
+            cont.innerHTML = '<p class="pq-vacio" style="grid-column:1/-1">Aún no hay paquetes. Crea el primero con «Nuevo paquete».</p>';
+            return;
+        }
+        cont.innerHTML = paquetes.map(function (q) {
+            var unidad = q.cantidad > 0 ? Math.round(q.precio / q.cantidad) : 0;
+            return '<div class="pq-card' + (q.activo ? '' : ' pq-off') + '">' +
+                '<span class="pq-ico"><i class="fa-solid ' + (q.cantidad === 1 ? 'fa-house' : 'fa-layer-group') + '"></i></span>' +
+                '<div class="pq-cuerpo">' +
+                    '<p class="pq-nombre">' + P.esc(q.nombre) + '<span class="pq-chip' + (q.activo ? '' : ' off') + '">' + (q.activo ? 'Activo' : 'Inactivo') + '</span></p>' +
+                    '<p class="pq-meta">' + plural(q.cantidad, 'propiedad', 'propiedades') + ' · ' + q.dias + ' días cada una</p>' +
+                    '<p class="pq-meta">' + (q.cantidad > 1 ? pesos(unidad) + ' por propiedad' : 'Una sola propiedad') + '</p>' +
+                '</div>' +
+                '<p class="pq-precio">' + pesos(q.precio) + '</p>' +
+                '<div class="pq-pie">' +
+                    '<span class="pq-meta">' + (q.activo ? 'Visible para vendedores e inmobiliarias' : 'Oculto: no se puede comprar') + '</span>' +
+                    '<div class="pq-acc">' +
+                        '<button type="button" class="pq-btn" data-editar="' + q.id + '" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
+                        '<button type="button" class="pq-btn" data-activar="' + q.id + '" title="' + (q.activo ? 'Desactivar' : 'Activar') + '"><i class="fa-solid ' + (q.activo ? 'fa-eye-slash' : 'fa-eye') + '"></i></button>' +
+                        '<button type="button" class="pq-btn" data-borrar="' + q.id + '" title="Borrar"><i class="fa-solid fa-trash"></i></button>' +
                     '</div>' +
-                    '<p class="pq-precio">' + pesos(q.precio) + '</p>' +
-                    '<div class="pq-pie">' +
-                        '<span class="pq-meta">' + (q.activa ? cfg.visible : cfg.oculto) + '</span>' +
-                        '<div class="pq-acc">' +
-                            '<button type="button" class="pq-btn" data-editar="' + q.id + '" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
-                            '<button type="button" class="pq-btn" data-activar="' + q.id + '" title="' + (q.activa ? 'Desactivar' : 'Activar') + '"><i class="fa-solid ' + (q.activa ? 'fa-eye-slash' : 'fa-eye') + '"></i></button>' +
-                            '<button type="button" class="pq-btn" data-borrar="' + q.id + '" title="Borrar"><i class="fa-solid fa-trash"></i></button>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>';
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    async function cargarPaquetes() {
+        try {
+            var r = await P.api('/membresias/paquetes-publicacion');
+            paquetes = r.paquetes;
+            pintarPaquetes();
+        } catch (e) {
+            if (e.estado !== 401) mostrarAviso(e.message || 'No se pudieron cargar los paquetes.', false);
+        }
+    }
+
+    function precioUnidad() {
+        var c = parseInt($('pp-cantidad').value, 10) || 0;
+        var pr = parseInt($('pp-precio').value, 10) || 0;
+        $('pp-unidad').textContent = c > 0 ? pesos(pr / c) : '$0';
+    }
+
+    function limpiarErrores() { CAMPOS.forEach(function (c) { $('pp-err-' + c).textContent = ''; }); }
+
+    function abrir(q) {
+        editando = q ? q.id : null;
+        limpiarErrores();
+        $('pp-titulo').textContent = q ? 'Editar paquete' : 'Nuevo paquete';
+        $('pp-nombre').value = q ? q.nombre : '';
+        $('pp-cantidad').value = q ? q.cantidad : '';
+        $('pp-dias').value = q ? q.dias : 60;
+        $('pp-precio').value = q ? q.precio : '';
+        $('pp-activo').checked = q ? !!q.activo : true;
+        precioUnidad();
+        fondo.classList.add('abierto');
+        $('pp-nombre').focus();
+    }
+
+    function cerrar() { fondo.classList.remove('abierto'); editando = null; }
+
+    // El PUT pide todos los campos: para activar/desactivar se manda el paquete completo
+    function cuerpoDe(q, cambios) {
+        return Object.assign({ nombre: q.nombre, cantidad: q.cantidad, dias: q.dias, precio: q.precio, activo: q.activo, orden: q.orden }, cambios || {});
+    }
+
+    $('pp-form').addEventListener('submit', async function (evento) {
+        evento.preventDefault();
+        limpiarErrores();
+        var boton = $('pp-guardar');
+        var cuerpo = {
+            nombre: $('pp-nombre').value.trim(), cantidad: $('pp-cantidad').value,
+            dias: $('pp-dias').value, precio: $('pp-precio').value, activo: $('pp-activo').checked
+        };
+        boton.disabled = true;
+        try {
+            var r = editando
+                ? await P.api('/membresias/paquetes-publicacion/' + editando, { metodo: 'PUT', cuerpo: cuerpo })
+                : await P.api('/membresias/paquetes-publicacion', { metodo: 'POST', cuerpo: cuerpo });
+            paquetes = r.paquetes;
+            pintarPaquetes();
+            cerrar();
+            mostrarAviso(r.mensaje, true);
+        } catch (e) {
+            var errores = (e.datos && e.datos.errors) || {};
+            var hubo = false;
+            CAMPOS.forEach(function (c) {
+                if (errores[c]) { $('pp-err-' + c).textContent = errores[c][0]; hubo = true; }
+            });
+            if (!hubo) mostrarAviso(e.message, false);
+        } finally {
+            boton.disabled = false;
+        }
+    });
+
+    $('pp-nuevo').addEventListener('click', function () { abrir(null); });
+    $('pp-cancelar').addEventListener('click', cerrar);
+    fondo.addEventListener('mousedown', function (e) { if (e.target === fondo) cerrar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fondo.classList.contains('abierto')) cerrar(); });
+    ['pp-cantidad', 'pp-precio'].forEach(function (id) { $(id).addEventListener('input', precioUnidad); });
+
+    $('paquetes-pub').addEventListener('click', async function (evento) {
+        var editar = evento.target.closest('[data-editar]');
+        if (editar) { var q = buscarPaquete(editar.getAttribute('data-editar')); if (q) abrir(q); return; }
+
+        var activar = evento.target.closest('[data-activar]');
+        if (activar) {
+            var a = buscarPaquete(activar.getAttribute('data-activar'));
+            if (!a) return;
+            activar.disabled = true;
+            try {
+                var r = await P.api('/membresias/paquetes-publicacion/' + a.id, { metodo: 'PUT', cuerpo: cuerpoDe(a, { activo: !a.activo }) });
+                paquetes = r.paquetes; pintarPaquetes(); mostrarAviso(r.mensaje, true);
+            } catch (e) { mostrarAviso(e.message, false); activar.disabled = false; }
+            return;
+        }
+
+        var borrar = evento.target.closest('[data-borrar]');
+        if (borrar) {
+            var b = buscarPaquete(borrar.getAttribute('data-borrar'));
+            if (!b) return;
+            if (!window.confirm('¿Borrar el paquete «' + b.nombre + '»? Ya no se podrá comprar. Lo que las cuentas ya compraron no cambia.')) return;
+            borrar.disabled = true;
+            try {
+                var rb = await P.api('/membresias/paquetes-publicacion/' + b.id, { metodo: 'DELETE' });
+                paquetes = rb.paquetes; pintarPaquetes(); mostrarAviso(rb.mensaje, true);
+            } catch (e) { mostrarAviso(e.message, false); borrar.disabled = false; }
+        }
+    });
+
+    /* Compras de paquetes de publicación */
+    var ROLES = { vendedor: 'Vendedor', inmobiliaria: 'Inmobiliaria' };
+
+    async function cargarComprasPaquetes(pagina) {
+        var cuerpo = $('tabla-compras-pp');
+        try {
+            var rol = $('pp-filtro-rol').value;
+            var d = await P.api('/membresias/paquetes-publicacion/compras?page=' + (pagina || 1) + (rol ? '&rol=' + rol : ''));
+            cuerpo.innerHTML = d.datos.map(function (c) {
+                var agotado = c.restantes === 0;
+                return '<tr class="transition-colors hover:bg-slate-800/40">' +
+                    '<td class="px-5 py-3.5"><p class="truncate font-semibold text-slate-200">' + P.esc(c.usuario) + '</p>' +
+                        '<p class="truncate text-xs text-slate-500">' + P.esc(c.correo || '') + (c.rol ? ' · ' + P.esc(ROLES[c.rol] || c.rol) : '') + '</p></td>' +
+                    '<td class="px-5 py-3.5"><p class="font-semibold text-slate-200">' + P.esc(c.paquete) + '</p>' +
+                        '<p class="text-xs text-slate-500">' + plural(c.cantidad, 'propiedad', 'propiedades') + ' · ' + c.dias + ' días</p></td>' +
+                    '<td class="px-5 py-3.5"><p class="font-semibold text-slate-200">' + pesos(c.precio) + '</p>' +
+                        '<p class="text-xs text-slate-500">' + P.esc(c.referencia || 'Sin referencia') + '</p></td>' +
+                    '<td class="px-5 py-3.5 text-xs text-slate-400">' + fecha(c.comprado) + '</td>' +
+                    '<td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ' +
+                        (agotado ? 'bg-slate-500/10 text-slate-400' : 'bg-emerald-500/10 text-emerald-300') + '">' +
+                        c.usadas + ' usadas · ' + c.restantes + ' disponibles</span></td>' +
+                '</tr>';
             }).join('');
-        }
+            $('compras-vacia-pp').classList.toggle('hidden', d.datos.length > 0);
+            $('compras-info-pp').textContent = d.total === 0 ? 'Sin resultados' : 'Mostrando ' + d.desde + '–' + d.hasta + ' de ' + d.total + ' compras';
 
-        async function cargarLista() {
-            try {
-                var r = await P.api(cfg.ruta);
-                lista = r.datos;
-                pintar();
-            } catch (e) {
-                if (e.estado !== 401) mostrarAviso(e.message || 'No se pudieron cargar los paquetes.', false);
-            }
-        }
-
-        function limpiar() {
-            cfg.campos.forEach(function (c) { $(cfg.p + '-err-' + c).textContent = ''; });
-        }
-
-        function abrir(q) {
-            editando = q ? q.id : null;
-            limpiar();
-            $(cfg.p + '-titulo').textContent = q ? 'Editar paquete' : cfg.tituloNuevo;
-            cfg.llenar(q);
-            fondo.classList.add('abierto');
-            $(cfg.p + '-nombre').focus();
-        }
-
-        function cerrar() { fondo.classList.remove('abierto'); editando = null; }
-
-        async function guardar(evento) {
-            evento.preventDefault();
-            limpiar();
-            var boton = $(cfg.p + '-guardar');
-            var cuerpo = cfg.cuerpo(editando ? buscar(editando) : null);
-            boton.disabled = true;
-            try {
-                var r = editando
-                    ? await P.api(cfg.ruta + '/' + editando, { metodo: 'PUT', cuerpo: cuerpo })
-                    : await P.api(cfg.ruta, { metodo: 'POST', cuerpo: cuerpo });
-                lista = r.datos;
-                pintar();
-                cerrar();
-                mostrarAviso(r.mensaje, true);
-                if (cfg.despues) cfg.despues();
-            } catch (e) {
-                var errores = (e.datos && e.datos.errors) || {};
-                var hubo = false;
-                cfg.campos.forEach(function (c) {
-                    if (errores[c]) { $(cfg.p + '-err-' + c).textContent = errores[c][0]; hubo = true; }
+            var cont = $('compras-botones-pp');
+            cont.innerHTML = '';
+            if (d.ultima_pagina > 1) {
+                [['<i class="fa-solid fa-chevron-left"></i>', d.pagina_actual - 1, d.pagina_actual <= 1],
+                 ['<i class="fa-solid fa-chevron-right"></i>', d.pagina_actual + 1, d.pagina_actual >= d.ultima_pagina]].forEach(function (x) {
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.innerHTML = x[0]; b.disabled = x[2];
+                    b.className = 'grid h-8 min-w-[2rem] place-items-center rounded-lg border border-slate-800 px-2 text-xs font-medium text-slate-400 transition-all hover:bg-slate-800 hover:text-slate-200' + (x[2] ? ' cursor-not-allowed opacity-40' : '');
+                    if (!x[2]) b.addEventListener('click', function () { cargarComprasPaquetes(x[1]); });
+                    cont.appendChild(b);
                 });
-                if (!hubo) mostrarAviso(e.message, false);
-            } finally {
-                boton.disabled = false;
             }
+        } catch (e) {
+            if (e.estado !== 401) mostrarAviso(e.message || 'No se pudieron cargar las compras de paquetes.', false);
         }
-
-        $(cfg.nuevo).addEventListener('click', function () { abrir(null); });
-        $(cfg.p + '-cancelar').addEventListener('click', cerrar);
-        $(cfg.p + '-form').addEventListener('submit', guardar);
-        fondo.addEventListener('mousedown', function (e) { if (e.target === fondo) cerrar(); });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
-
-        $(cfg.contenedor).addEventListener('click', async function (evento) {
-            var editar = evento.target.closest('[data-editar]');
-            if (editar) { var q = buscar(editar.getAttribute('data-editar')); if (q) abrir(q); return; }
-
-            var activar = evento.target.closest('[data-activar]');
-            if (activar) {
-                var p = buscar(activar.getAttribute('data-activar'));
-                if (!p) return;
-                activar.disabled = true;
-                try {
-                    var r = await P.api(cfg.ruta + '/' + p.id, { metodo: 'PUT', cuerpo: { activa: !p.activa } });
-                    lista = r.datos; pintar(); mostrarAviso(r.mensaje, true);
-                } catch (e) { mostrarAviso(e.message, false); activar.disabled = false; }
-                return;
-            }
-
-            var borrar = evento.target.closest('[data-borrar]');
-            if (borrar) {
-                var b = buscar(borrar.getAttribute('data-borrar'));
-                if (!b) return;
-                if (!window.confirm('¿Borrar el paquete «' + b.nombre + '»? Esta acción no se puede deshacer.')) return;
-                borrar.disabled = true;
-                try {
-                    var rb = await P.api(cfg.ruta + '/' + b.id, { metodo: 'DELETE' });
-                    lista = rb.datos; pintar(); mostrarAviso(rb.mensaje, true);
-                } catch (e) { mostrarAviso(e.message, false); borrar.disabled = false; }
-            }
-        });
-
-        return { cargar: cargarLista };
     }
+    $('pp-filtro-rol').addEventListener('change', function () { cargarComprasPaquetes(1); });
 
-    /* Paquetes de inmobiliaria: el precio se calcula con el precio del plan */
-    var plural = function (n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); };
-
-    function precioPrevio() {
-        if (!$('pq-plan')) return;
-        var plan = $('pq-plan').value;
-        var pub = parseInt($('pq-publicaciones').value, 10) || 0;
-        var desc = parseInt($('pq-descuento').value, 10) || 0;
-        $('pq-precio').textContent = pesos(Math.round((planesPrecio[plan] || 0) * pub * (100 - desc) / 100));
-    }
-
-    var inmobiliaria = gestor({
-        p: 'pq', ruta: '/membresias/paquetes', contenedor: 'paquetes', nuevo: 'pq-nuevo', icono: 'fa-layer-group',
-        campos: ['nombre', 'plan', 'publicaciones', 'descuento'],
-        tituloNuevo: 'Nuevo paquete de inmobiliaria',
-        visible: 'Visible para inmobiliarias', oculto: 'Oculto para inmobiliarias',
-        tarjeta: function (q) {
-            return {
-                linea1: plural(q.publicaciones, 'publicación', 'publicaciones') + ' · ' + P.esc(q.nombre_plan) + ' · ' + q.dias + ' días',
-                linea2: 'Descuento ' + q.descuento + ' %'
-            };
-        },
-        llenar: function (q) {
-            $('pq-nombre').value = q ? q.nombre : '';
-            $('pq-plan').value = q ? q.plan : 'mensual';
-            $('pq-publicaciones').value = q ? q.publicaciones : 10;
-            $('pq-descuento').value = q ? q.descuento : 0;
-            precioPrevio();
-        },
-        cuerpo: function () {
-            return { nombre: $('pq-nombre').value.trim(), plan: $('pq-plan').value,
-                     publicaciones: $('pq-publicaciones').value, descuento: $('pq-descuento').value };
-        }
-    });
-    ['pq-plan', 'pq-publicaciones', 'pq-descuento'].forEach(function (id) { $(id).addEventListener('input', precioPrevio); });
-
-    /* Paquetes de vendedor: días, propiedades y precio.
-       El precio se calcula con los 3 planes base (se reparte proporcionalmente entre sus días)
-       y el administrador lo puede cambiar. */
-    var vdManual = false;   // true cuando el administrador escribió el precio a mano
-
-    function precioSugerido(dias, propiedades) {
-        var puntos = Object.keys(planesPrecio).map(function (k) { return { d: planesDias[k], p: planesPrecio[k] }; })
-            .filter(function (x) { return x.d > 0 && x.p > 0; })
-            .sort(function (a, b) { return a.d - b.d; });
-        if (!puntos.length || !(dias > 0) || !(propiedades > 0)) return '';
-
-        var unaPropiedad;
-        var primero = puntos[0], ultimo = puntos[puntos.length - 1];
-        if (dias <= primero.d) {
-            unaPropiedad = primero.p * dias / primero.d;
-        } else if (dias >= ultimo.d) {
-            unaPropiedad = ultimo.p * dias / ultimo.d;
-        } else {
-            for (var i = 0; i < puntos.length - 1; i++) {
-                var a = puntos[i], b = puntos[i + 1];
-                if (dias >= a.d && dias <= b.d) {
-                    unaPropiedad = a.p + (dias - a.d) / (b.d - a.d) * (b.p - a.p);
-                    break;
-                }
-            }
-        }
-        return Math.max(1000, Math.round(unaPropiedad * propiedades / 100) * 100);
-    }
-
-    function recalcularPrecioVendedor() {
-        var v = precioSugerido(parseInt($('vd-dias').value, 10), parseInt($('vd-propiedades').value, 10));
-        if (v !== '') $('vd-precio').value = v;
-    }
-
-    var vendedor = gestor({
-        p: 'vd', ruta: '/membresias/vendedor', contenedor: 'paquetes-vendedor', nuevo: 'vd-nuevo', icono: 'fa-tag',
-        campos: ['nombre', 'dias', 'propiedades', 'zona', 'precio'],
-        tituloNuevo: 'Nuevo paquete de vendedor',
-        visible: 'Visible para vendedores', oculto: 'Oculto para vendedores',
-        tarjeta: function (q) {
-            return {
-                linea1: plural(q.propiedades, 'propiedad', 'propiedades') + ' · ' + q.dias + ' días',
-                linea2: 'Zona ' + P.esc(q.nombre_zona || '') + (q.base ? ' · Plan base' : ' · Creado por el administrador')
-            };
-        },
-        llenar: function (q) {
-            var base = !!(q && q.base);
-            $('vd-nombre').value = q ? q.nombre : '';
-            $('vd-dias').value = q ? q.dias : 7;
-            $('vd-propiedades').value = q ? q.propiedades : 1;
-            $('vd-dias').disabled = base;
-            $('vd-propiedades').disabled = base;
-            $('vd-zona').value = q ? q.zona : 'mensual';
-            $('vd-zona').disabled = base;
-            $('vd-nota').style.display = base ? 'block' : 'none';
-            if (q) {
-                $('vd-precio').value = q.precio;   // al editar se respeta el precio guardado
-                vdManual = true;
-            } else {
-                vdManual = false;
-                recalcularPrecioVendedor();         // paquete nuevo: el precio nace calculado
-            }
-        },
-        cuerpo: function () {
-            return { nombre: $('vd-nombre').value.trim(), dias: $('vd-dias').value,
-                     propiedades: $('vd-propiedades').value, zona: $('vd-zona').value, precio: $('vd-precio').value };
-        },
-        // El precio de los paquetes de inmobiliaria depende del precio de los planes base
-        despues: function () { inmobiliaria.cargar(); cargar(paginaActual); }
-    });
-
-    ['vd-dias', 'vd-propiedades'].forEach(function (id) {
-        $(id).addEventListener('input', function () { if (!vdManual) recalcularPrecioVendedor(); });
-    });
-    $('vd-precio').addEventListener('input', function () { vdManual = true; });
-    $('vd-recalcular').addEventListener('click', function () { vdManual = false; recalcularPrecioVendedor(); });
-
-    /* ----- Compras de paquetes de inmobiliaria ----- */
+    /* ----- Compras de paquetes del sistema anterior (pestaña de historial) ----- */
     var ESTADOS_COMPRA = {
         vigente:    { texto: 'Vigente',    clase: 'bg-emerald-500/10 text-emerald-300', punto: 'bg-emerald-400' },
         por_vencer: { texto: 'Por vencer', clase: 'bg-amber-500/10 text-amber-300',     punto: 'bg-amber-400' },
@@ -475,66 +414,6 @@
         });
     })();
 
-    /* ----- Planes de publicación (normal por tiempo y posicionamiento) ----- */
-    (function () {
-        var cont = document.getElementById('planes-pub');
-        if (!cont) return;
-        var TIPOS = {
-            normal: { titulo: 'Publicación normal por tiempo', icono: 'fa-clock', nota: 'Pasado el plazo, la propiedad vuelve a borrador.' },
-            posicionamiento: { titulo: 'Posicionamiento de normales', icono: 'fa-arrow-up-wide-short', nota: 'La propiedad normal sale antes en el portal durante el plazo.' }
-        };
-        var NOMBRE_DIAS = { 7: 'Semanal', 15: 'Quincenal', 30: 'Mensual' };
-
-        function pintar(planes) {
-            cont.innerHTML = Object.keys(TIPOS).map(function (tipo) {
-                var tarjetas = planes.filter(function (p) { return p.tipo === tipo; }).map(function (p) {
-                    return '<div class="plan-card" data-plan="' + p.id + '">' +
-                        '<div class="plan-card-cab"><span class="plan-card-ico"><i class="fa-solid fa-calendar-day"></i></span>' +
-                        '<div><p class="plan-card-nombre">' + (NOMBRE_DIAS[p.dias] || '') + '</p><p class="plan-card-dias">' + p.dias + ' días</p></div></div>' +
-                        '<label class="plan-campo"><span>Precio (COP)</span><div class="plan-precio"><b>$</b>' +
-                        '<input type="number" min="1000" step="100" value="' + p.precio + '" data-precio aria-label="Precio en pesos"></div></label>' +
-                        '<div class="plan-card-pie">' +
-                        '<label class="plan-activo"><input type="checkbox" data-activo ' + (p.activo ? 'checked' : '') + '>Activo</label>' +
-                        '<button type="button" data-guardar-plan class="plan-guardar"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar</button>' +
-                        '</div></div>';
-                }).join('');
-                return '<div class="plan-grupo"><div class="plan-grupo-cab"><i class="fa-solid ' + TIPOS[tipo].icono + '"></i>' +
-                    '<h4>' + TIPOS[tipo].titulo + '</h4></div>' +
-                    '<p class="plan-grupo-nota">' + TIPOS[tipo].nota + '</p>' +
-                    '<div class="plan-lista">' + tarjetas + '</div></div>';
-            }).join('');
-        }
-
-        async function cargarPlanes() {
-            try {
-                var d = await P.api('/membresias/planes-publicacion');
-                pintar(d.planes);
-            } catch (e) {
-                if (e.estado !== 401) mostrarAviso(e.message || 'No se pudieron cargar los planes de publicación.', false);
-            }
-        }
-
-        cont.addEventListener('click', async function (ev) {
-            var b = ev.target.closest('[data-guardar-plan]');
-            if (!b) return;
-            var fila = b.closest('[data-plan]');
-            b.disabled = true;
-            try {
-                var r = await P.api('/membresias/planes-publicacion/' + fila.getAttribute('data-plan'), {
-                    metodo: 'PUT',
-                    cuerpo: { precio: fila.querySelector('[data-precio]').value, activo: fila.querySelector('[data-activo]').checked }
-                });
-                pintar(r.planes);
-                mostrarAviso(r.mensaje, true);
-            } catch (e) {
-                if (e.estado !== 401) mostrarAviso((e.datos && e.datos.errors && e.datos.errors.precio ? e.datos.errors.precio[0] : e.message) || 'No se pudo guardar.', false);
-                b.disabled = false;
-            }
-        });
-
-        cargarPlanes();
-    })();
-
     /* ----- Pestañas ----- */
     document.querySelector('.tb-barra').addEventListener('click', function (e) {
         var b = e.target.closest('[data-tab]');
@@ -580,5 +459,5 @@
     });
 
     // Cuando el panel confirma la sesión, pedimos los datos
-    P.listo.then(function () { cargar(1); inmobiliaria.cargar(); vendedor.cargar(); cargarCompras(1); cargarCompras(1, '-inmo'); cargarCompras(1, '-vend'); }).catch(function () {});
+    P.listo.then(function () { cargar(1); cargarPaquetes(); cargarComprasPaquetes(1); cargarCompras(1); }).catch(function () {});
 })();

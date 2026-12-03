@@ -180,6 +180,26 @@ class PaquetesPublicacionTest extends TestCase
         $this->assertDatabaseMissing('paquetes_publicacion', ['id' => $id]);
     }
 
+    public function test_el_administrador_ve_las_compras_con_lo_que_le_queda_a_cada_cuenta(): void
+    {
+        $this->crear();   // gasta la gratis
+        $paquete = PaquetePublicacion::where('cantidad', 10)->firstOrFail();
+        $this->actingAs($this->vendedor)->postJson('/api/v1/vendedor/paquetes-publicacion/comprar', ['paquete_id' => $paquete->id])->assertCreated();
+        $this->crear();   // gasta 1 del paquete
+
+        $this->actingAs($this->usuario('administrador'))
+            ->getJson('/api/v1/admin/membresias/paquetes-publicacion/compras?rol=vendedor')
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('datos.0.paquete', 'Paquete 10')
+            ->assertJsonPath('datos.0.rol', 'vendedor')
+            ->assertJsonPath('datos.0.usadas', 1)
+            ->assertJsonPath('datos.0.restantes', 9);
+
+        $this->getJson('/api/v1/admin/membresias/paquetes-publicacion/compras?rol=inmobiliaria')
+            ->assertOk()->assertJsonPath('total', 0);
+    }
+
     public function test_un_vendedor_no_puede_editar_paquetes(): void
     {
         $this->actingAs($this->vendedor)->getJson('/api/v1/admin/membresias/paquetes-publicacion')->assertStatus(403);

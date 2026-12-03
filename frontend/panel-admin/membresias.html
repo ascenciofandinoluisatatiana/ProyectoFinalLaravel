@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Suscripciones y publicaciones gratis · UMBRAL</title>
+    <title>Paquetes de publicación · UMBRAL</title>
     <link rel="icon" type="image/png" href="/img/icono.png">
 
     <script src="/assets/inline/tema-panel-admin.js"></script>
@@ -104,10 +104,10 @@
                                 <i class="fa-solid fa-crown mr-1"></i>Módulo de membresías
                             </p>
                             <h1 class="titulo-grad mt-1 text-2xl font-extrabold sm:text-3xl">
-                                Suscripciones y publicaciones gratis
+                                Paquetes de publicación
                             </h1>
                             <p class="mt-1.5 max-w-xl text-sm text-slate-400">
-                                Paquetes de inmobiliaria y de vendedor, publicaciones gratis de las cuentas nuevas, pagos y filtros.
+                                Paquetes que compran vendedores e inmobiliarias, la publicación gratis de las cuentas nuevas y el historial de pagos.
                             </p>
                         </div>
                     </div>
@@ -140,124 +140,74 @@
 
                     <!-- Pestañas -->
                     <div class="tb-barra" role="tablist">
-                        <button type="button" class="tb-tab activo" role="tab" data-tab="inmo"><i class="fa-solid fa-building"></i><span>Paquetes de inmobiliaria</span></button>
-                        <button type="button" class="tb-tab" role="tab" data-tab="vend"><i class="fa-solid fa-user-tag"></i><span>Paquetes de vendedor</span></button>
-                        <button type="button" class="tb-tab" role="tab" data-tab="planes"><i class="fa-solid fa-calendar-days"></i><span>Planes de publicación</span></button>
-                        <button type="button" class="tb-tab" role="tab" data-tab="gratis"><i class="fa-solid fa-gift"></i><span>Propiedades gratuitas</span></button>
-                        <button type="button" class="tb-tab" role="tab" data-tab="pagos"><i class="fa-solid fa-credit-card"></i><span>Pagos y filtros</span></button>
+                        <button type="button" class="tb-tab activo" role="tab" data-tab="paquetes"><i class="fa-solid fa-layer-group"></i><span>Paquetes de publicación</span></button>
+                        <button type="button" class="tb-tab" role="tab" data-tab="gratis"><i class="fa-solid fa-gift"></i><span>Publicación gratis</span></button>
+                        <button type="button" class="tb-tab" role="tab" data-tab="pagos"><i class="fa-solid fa-credit-card"></i><span>Historial de pagos</span></button>
                     </div>
 
-                    <div id="tab-inmo" class="tb-panel activo">
-                    <!-- Paquetes de publicaciones para inmobiliarias -->
+                    <div id="tab-paquetes" class="tb-panel activo">
+                    <!-- Catálogo de paquetes de publicación (vendedores e inmobiliarias) -->
                     <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-xl shadow-black/20">
                         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h3 class="font-bold text-white">Paquetes de inmobiliaria</h3>
-                                <p class="text-xs text-slate-500">Publicaciones con descuento. El precio se calcula con el precio del plan: publicaciones × plan × (1 − descuento).</p>
+                                <h3 class="font-bold text-white">Paquetes de publicación</h3>
+                                <p class="max-w-2xl text-xs text-slate-500">
+                                    Lo que pueden comprar vendedores e inmobiliarias: cada paquete trae un número de publicaciones y cada propiedad publicada dura los días del paquete.
+                                    Al vencer, la propiedad se elimina del portal y se le avisa al dueño. Un paquete inactivo no se muestra para comprar; lo ya comprado no cambia.
+                                </p>
                             </div>
-                            <button type="button" id="pq-nuevo" class="shrink-0 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition-all hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]">
+                            <button type="button" id="pp-nuevo" class="shrink-0 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition-all hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]">
                                 <i class="fa-solid fa-plus mr-1"></i>Nuevo paquete
                             </button>
                         </div>
-                        <div id="paquetes" class="pq-lista"></div>
+                        <div id="paquetes-pub" class="pq-lista"></div>
                     </div>
-                    
-                    <!-- Compras de paquetes de inmobiliaria -->
+
+                    <!-- Compras de paquetes de publicación -->
                     <div class="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-xl shadow-black/20">
-                        <div class="border-b border-slate-800 p-4">
-                            <h3 class="font-bold text-white">Compras de paquetes de inmobiliaria</h3>
-                            <p class="text-xs text-slate-500">Paquetes que han comprado las inmobiliarias: quién, cuándo, hasta cuándo y su estado.</p>
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 p-4">
+                            <div>
+                                <h3 class="font-bold text-white">Compras de paquetes</h3>
+                                <p class="text-xs text-slate-500">Quién compró, cuándo y cuántas publicaciones le quedan.</p>
+                            </div>
+                            <select id="pp-filtro-rol" class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-300 outline-none transition-all focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20">
+                                <option value="">Cuenta: Todas</option>
+                                <option value="vendedor">Vendedores</option>
+                                <option value="inmobiliaria">Inmobiliarias</option>
+                            </select>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full min-w-[48rem] text-left text-sm">
                                 <thead class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
                                     <tr>
-                                        <th class="px-5 py-3.5 font-semibold">Inmobiliaria</th>
+                                        <th class="px-5 py-3.5 font-semibold">Cuenta</th>
                                         <th class="px-5 py-3.5 font-semibold">Paquete</th>
                                         <th class="px-5 py-3.5 font-semibold">Pago</th>
-                                        <th class="px-5 py-3.5 font-semibold">Vigencia</th>
-                                        <th class="px-5 py-3.5 font-semibold">Cupos</th>
-                                        <th class="px-5 py-3.5 font-semibold">Estado</th>
+                                        <th class="px-5 py-3.5 font-semibold">Comprado</th>
+                                        <th class="px-5 py-3.5 font-semibold">Publicaciones</th>
                                     </tr>
                                 </thead>
-                                <tbody id="tabla-compras-inmo" class="divide-y divide-slate-800/70"></tbody>
+                                <tbody id="tabla-compras-pp" class="divide-y divide-slate-800/70"></tbody>
                             </table>
                         </div>
-                        <div id="compras-vacia-inmo" class="hidden px-5 py-10 text-center">
+                        <div id="compras-vacia-pp" class="hidden px-5 py-10 text-center">
                             <p class="text-sm font-medium text-slate-400">Todavía no hay compras de paquetes</p>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-5 py-3.5">
-                            <p id="compras-info-inmo" class="text-xs text-slate-500"></p>
-                            <div id="compras-botones-inmo" class="flex items-center gap-1"></div>
+                            <p id="compras-info-pp" class="text-xs text-slate-500"></p>
+                            <div id="compras-botones-pp" class="flex items-center gap-1"></div>
                         </div>
-                    </div>
-                    </div>
-
-                    <div id="tab-vend" class="tb-panel">
-                    <!-- Paquetes (planes) para vendedores -->
-                    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-xl shadow-black/20">
-                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 class="font-bold text-white">Paquetes de vendedor</h3>
-                                <p class="text-xs text-slate-500">Propiedades destacadas durante unos días por un precio fijo. Semanal, Quincenal y Mensual son los planes base: conservan sus días y propiedades.</p>
-                            </div>
-                            <button type="button" id="vd-nuevo" class="shrink-0 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition-all hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]">
-                                <i class="fa-solid fa-plus mr-1"></i>Nuevo paquete
-                            </button>
-                        </div>
-                        <div id="paquetes-vendedor" class="pq-lista"></div>
-                    </div>
-                    
-                    <!-- Compras de vendedores -->
-                    <div class="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-xl shadow-black/20">
-                        <div class="border-b border-slate-800 p-4">
-                            <h3 class="font-bold text-white">Compras de vendedores</h3>
-                            <p class="text-xs text-slate-500">Planes que han comprado los vendedores: quién, cuándo, hasta cuándo y su estado.</p>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full min-w-[48rem] text-left text-sm">
-                                <thead class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
-                                    <tr>
-                                        <th class="px-5 py-3.5 font-semibold">Vendedor</th>
-                                        <th class="px-5 py-3.5 font-semibold">Paquete</th>
-                                        <th class="px-5 py-3.5 font-semibold">Pago</th>
-                                        <th class="px-5 py-3.5 font-semibold">Vigencia</th>
-                                        <th class="px-5 py-3.5 font-semibold">Cupos</th>
-                                        <th class="px-5 py-3.5 font-semibold">Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-compras-vend" class="divide-y divide-slate-800/70"></tbody>
-                            </table>
-                        </div>
-                        <div id="compras-vacia-vend" class="hidden px-5 py-10 text-center">
-                            <p class="text-sm font-medium text-slate-400">Todavía no hay compras de vendedores</p>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-5 py-3.5">
-                            <p id="compras-info-vend" class="text-xs text-slate-500"></p>
-                            <div id="compras-botones-vend" class="flex items-center gap-1"></div>
-                        </div>
-                    </div>
-                    </div>
-
-                    <div id="tab-planes" class="tb-panel">
-                    <!-- Planes de publicación: normal por tiempo y posicionamiento de normales -->
-                    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-xl shadow-black/20">
-                        <h3 class="font-bold text-white">Planes de publicación</h3>
-                        <p class="mt-1 max-w-2xl text-xs text-slate-500">
-                            Son 3 plazos fijos: semanal (7 días), quincenal (15 días) y mensual (30 días). Aquí solo cambias el precio y si el plan está activo.
-                            Un plan inactivo no se muestra para comprar.
-                        </p>
-                        <div id="planes-pub" class="mt-4 grid gap-4 lg:grid-cols-2"></div>
                     </div>
                     </div>
 
                     <div id="tab-gratis" class="tb-panel">
                     <!-- Publicaciones gratis de las cuentas nuevas -->
                     <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-xl shadow-black/20">
-                        <h3 class="font-bold text-white">Propiedades gratuitas para cuentas nuevas</h3>
+                        <h3 class="font-bold text-white">Publicación gratis para cuentas nuevas</h3>
                         <p class="mt-1 max-w-2xl text-xs text-slate-500">
-                            Cuántas propiedades puede tener publicadas, sin pagar, cada vendedor o inmobiliaria que se registre desde ahora.
-                            Pasado ese número, las propiedades se guardan como borrador hasta que contraten un plan.
+                            Cuántas propiedades puede publicar gratis cada vendedor o inmobiliaria que se registre desde ahora (1 por defecto).
+                            Cada publicación gratis dura 30 días y, al vencer o borrarse la propiedad, no se recupera.
+                            Después, las propiedades se guardan como borrador hasta que compren un paquete.
                             <b class="text-slate-300">Las cuentas que ya existen no cambian.</b>
                         </p>
                         <div class="mt-4 flex flex-wrap items-end gap-3">
@@ -350,8 +300,8 @@
                     <!-- Compras de paquetes de inmobiliaria -->
                     <div class="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-xl shadow-black/20">
                         <div class="border-b border-slate-800 p-4">
-                            <h3 class="font-bold text-white">Compras de paquetes</h3>
-                            <p class="text-xs text-slate-500">Paquetes que han comprado las inmobiliarias: quién, cuándo, hasta cuándo y su estado.</p>
+                            <h3 class="font-bold text-white">Compras de paquetes anteriores</h3>
+                            <p class="text-xs text-slate-500">Paquetes del sistema anterior que compraron las inmobiliarias: quién, cuándo, hasta cuándo y su estado.</p>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full min-w-[48rem] text-left text-sm">
@@ -389,88 +339,42 @@
 
     <div id="fondo-menu" class="fixed inset-0 z-30 hidden bg-black/60 backdrop-blur-sm lg:hidden transition-opacity duration-300"></div>
 
-    <!-- Ventana: crear / editar paquete -->
-    <div id="pq-fondo" class="pq-fondo" role="dialog" aria-modal="true" aria-labelledby="pq-titulo">
-        <form id="pq-form" class="pq-modal" novalidate>
-            <h3 id="pq-titulo">Nuevo paquete</h3>
+    <!-- Ventana: crear / editar paquete de publicación -->
+    <div id="pp-fondo" class="pq-fondo" role="dialog" aria-modal="true" aria-labelledby="pp-titulo">
+        <form id="pp-form" class="pq-modal" novalidate>
+            <h3 id="pp-titulo">Nuevo paquete</h3>
             <div class="pq-campo">
-                <label for="pq-nombre">Nombre</label>
-                <input id="pq-nombre" type="text" maxlength="60" autocomplete="off" placeholder="Ej.: Bronce">
-                <p class="pq-err" id="pq-err-nombre"></p>
+                <label for="pp-nombre">Nombre</label>
+                <input id="pp-nombre" type="text" maxlength="60" autocomplete="off" placeholder="Ej.: Paquete 50">
+                <p class="pq-err" id="pp-err-nombre"></p>
             </div>
             <div class="pq-campo">
-                <label for="pq-plan">Plan</label>
-                <select id="pq-plan">
-                    <option value="semanal">Semanal (7 días)</option>
-                    <option value="quincenal">Quincenal (15 días)</option>
-                    <option value="mensual">Mensual (30 días)</option>
-                </select>
-                <p class="pq-err" id="pq-err-plan"></p>
+                <label for="pp-cantidad">Propiedades incluidas</label>
+                <input id="pp-cantidad" type="number" min="1" max="1000" step="1" inputmode="numeric">
+                <p class="pq-err" id="pp-err-cantidad"></p>
             </div>
             <div class="pq-campo">
-                <label for="pq-publicaciones">Publicaciones incluidas</label>
-                <input id="pq-publicaciones" type="number" min="1" max="100" step="1" inputmode="numeric">
-                <p class="pq-err" id="pq-err-publicaciones"></p>
+                <label for="pp-dias">Días que dura cada propiedad</label>
+                <input id="pp-dias" type="number" min="1" max="365" step="1" inputmode="numeric">
+                <p class="pq-err" id="pp-err-dias"></p>
             </div>
             <div class="pq-campo">
-                <label for="pq-descuento">Descuento (%)</label>
-                <input id="pq-descuento" type="number" min="0" max="90" step="1" inputmode="numeric">
-                <p class="pq-err" id="pq-err-descuento"></p>
+                <label for="pp-precio">Precio del paquete (COP)</label>
+                <input id="pp-precio" type="number" min="1000" step="100" inputmode="numeric">
+                <p class="pq-err" id="pp-err-precio"></p>
             </div>
-            <div class="pq-previa"><span>Precio del paquete</span><b id="pq-precio">$0</b></div>
+            <div class="pq-previa"><span>Precio por propiedad</span><b id="pp-unidad">$0</b></div>
+            <label class="plan-activo" style="margin-top:12px"><input type="checkbox" id="pp-activo">Activo (se muestra para comprar)</label>
             <div class="pq-botones">
-                <button type="button" id="pq-cancelar" class="rounded-xl border border-slate-800 px-4 py-2 text-sm font-medium text-slate-400 transition-all hover:bg-slate-800 hover:text-slate-200">Cancelar</button>
-                <button type="submit" id="pq-guardar" class="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition-all hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]">Guardar</button>
-            </div>
-        </form>
-    </div>
-
-    <!-- Ventana: crear / editar paquete de vendedor -->
-    <div id="vd-fondo" class="pq-fondo" role="dialog" aria-modal="true" aria-labelledby="vd-titulo">
-        <form id="vd-form" class="pq-modal" novalidate>
-            <h3 id="vd-titulo">Nuevo paquete de vendedor</h3>
-            <div class="pq-campo">
-                <label for="vd-nombre">Nombre</label>
-                <input id="vd-nombre" type="text" maxlength="60" autocomplete="off" placeholder="Ej.: Express">
-                <p class="pq-err" id="vd-err-nombre"></p>
-            </div>
-            <div class="pq-campo">
-                <label for="vd-dias">Días de duración</label>
-                <input id="vd-dias" type="number" min="1" max="365" step="1" inputmode="numeric">
-                <p class="pq-err" id="vd-err-dias"></p>
-            </div>
-            <div class="pq-campo">
-                <label for="vd-propiedades">Propiedades incluidas</label>
-                <input id="vd-propiedades" type="number" min="1" max="100" step="1" inputmode="numeric">
-                <p class="pq-err" id="vd-err-propiedades"></p>
-            </div>
-            <div class="pq-campo">
-                <label for="vd-zona">Zona del portal</label>
-                <select id="vd-zona">
-                    <option value="semanal">Bronce</option>
-                    <option value="quincenal">Plata</option>
-                    <option value="mensual">Oro</option>
-                </select>
-                <p class="pq-nota" style="margin-top:6px">Dónde aparecen las propiedades de este paquete en el portal: Oro arriba, luego Plata y Bronce.</p>
-                <p class="pq-err" id="vd-err-zona"></p>
-            </div>
-            <div class="pq-campo">
-                <label for="vd-precio">Precio (COP)</label>
-                <input id="vd-precio" type="number" min="1000" step="100" inputmode="numeric">
-                <p class="pq-nota" style="margin-top:6px">Se calcula con los planes base según los días y las propiedades. Puedes cambiarlo. <button type="button" id="vd-recalcular" style="padding:0;border:0;background:none;color:var(--ad-primary);font-weight:700;cursor:pointer">Recalcular</button></p>
-                <p class="pq-err" id="vd-err-precio"></p>
-            </div>
-            <p class="pq-nota" id="vd-nota" style="display:none">Este es un plan base: sus días, propiedades y zona no se pueden cambiar. Sí puedes cambiar el nombre y el precio.</p>
-            <div class="pq-botones">
-                <button type="button" id="vd-cancelar" class="rounded-xl border border-slate-800 px-4 py-2 text-sm font-medium text-slate-400 transition-all hover:bg-slate-800 hover:text-slate-200">Cancelar</button>
-                <button type="submit" id="vd-guardar" class="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition-all hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]">Guardar</button>
+                <button type="button" id="pp-cancelar" class="rounded-xl border border-slate-800 px-4 py-2 text-sm font-medium text-slate-400 transition-all hover:bg-slate-800 hover:text-slate-200">Cancelar</button>
+                <button type="submit" id="pp-guardar" class="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition-all hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]">Guardar</button>
             </div>
         </form>
     </div>
 
     <script src="/js/selector-idioma.js?v=1"></script>
     <script src="/panel-admin/js/panel-admin.js?v=2"></script>
-    <script src="/panel-admin/js/membresias.js"></script>
+    <script src="/panel-admin/js/membresias.js?v=2"></script>
     <script src="/js/marca-umbral.js?v=1"></script>
 </body>
 </html>

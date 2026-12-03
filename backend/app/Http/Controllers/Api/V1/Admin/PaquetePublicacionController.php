@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompraPaquete;
 use App\Models\Movimiento;
 use App\Models\PaquetePublicacion;
 use Illuminate\Http\JsonResponse;
@@ -15,12 +16,48 @@ use Illuminate\Validation\Rule;
  *   POST   /membresias/paquetes-publicacion        → crear uno nuevo (nombre, cantidad, días, precio)
  *   PUT    /membresias/paquetes-publicacion/{id}   → cambiar nombre, cantidad, días, precio, orden o activarlo / desactivarlo
  *   DELETE /membresias/paquetes-publicacion/{id}   → borrarlo (lo ya comprado no cambia: cada compra guarda su copia)
+ *   GET    /membresias/paquetes-publicacion/compras?rol=&page=  → quién compró qué y cuántas publicaciones le quedan
  */
 class PaquetePublicacionController extends Controller
 {
+    private const POR_PAGINA = 10;
+
     public function index(): JsonResponse
     {
         return response()->json(['paquetes' => $this->lista()]);
+    }
+
+    public function compras(Request $request): JsonResponse
+    {
+        $rol = $request->query('rol');
+
+        $pagina = CompraPaquete::with('usuario.role')->orderByDesc('id')
+            ->when(in_array($rol, ['vendedor', 'inmobiliaria'], true),
+                fn ($q) => $q->whereHas('usuario.role', fn ($r) => $r->where('nombre', $rol)))
+            ->paginate(self::POR_PAGINA)
+            ->through(fn (CompraPaquete $c) => [
+                'id' => $c->id,
+                'usuario' => $c->usuario?->name ?? 'Usuario eliminado',
+                'correo' => $c->usuario?->email,
+                'rol' => $c->usuario?->role?->nombre,
+                'paquete' => $c->nombre,
+                'cantidad' => $c->cantidad,
+                'usadas' => $c->usadas,
+                'restantes' => $c->restantes(),
+                'dias' => $c->dias,
+                'precio' => (int) $c->precio,
+                'referencia' => $c->pago_referencia,
+                'comprado' => optional($c->created_at)->toDateString(),
+            ]);
+
+        return response()->json([
+            'datos' => $pagina->items(),
+            'total' => $pagina->total(),
+            'desde' => $pagina->firstItem() ?? 0,
+            'hasta' => $pagina->lastItem() ?? 0,
+            'pagina_actual' => $pagina->currentPage(),
+            'ultima_pagina' => $pagina->lastPage(),
+        ]);
     }
 
     public function crear(Request $request): JsonResponse

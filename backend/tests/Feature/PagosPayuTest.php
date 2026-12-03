@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Membresia;
+use App\Models\CompraPaquete;
 use App\Models\Pago;
+use App\Models\PaquetePublicacion;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -38,7 +39,8 @@ class PagosPayuTest extends TestCase
 
     private function iniciar(): Pago
     {
-        $r = $this->actingAs($this->inmo)->postJson('/api/v1/inmobiliaria/membresia', ['plan' => 'semanal'])->assertOk();
+        $paquete = PaquetePublicacion::where('cantidad', 10)->firstOrFail();   // Paquete 10: $49.900
+        $r = $this->actingAs($this->inmo)->postJson('/api/v1/inmobiliaria/paquetes-publicacion/comprar', ['paquete_id' => $paquete->id])->assertOk();
         $pago = Pago::sole();
         $this->assertSame('https://umbral.test/pago/payu.html?ref=' . $pago->referencia, $r->json('checkout_url'));
         $this->assertSame('Te llevamos a PayU para hacer el pago.', $r->json('message'));
@@ -46,7 +48,7 @@ class PagosPayuTest extends TestCase
         return $pago;
     }
 
-    private function confirmacion(Pago $pago, string $estado, string $valor = '19900.00', ?string $firma = null): array
+    private function confirmacion(Pago $pago, string $estado, string $valor = '49900.00', ?string $firma = null): array
     {
         $nuevo = number_format((float) $valor, 1, '.', '');
 
@@ -66,9 +68,9 @@ class PagosPayuTest extends TestCase
     {
         $pago = $this->iniciar();
 
-        $this->assertSame(['pendiente', 'payu', 1990000], [$pago->estado, $pago->proveedor, $pago->monto_centavos]);
-        $this->assertSame(0, Membresia::count());
-        $this->getJson('/api/v1/inmobiliaria/membresia')->assertJsonPath('simulado', false)->assertJsonPath('pasarela', 'PayU');
+        $this->assertSame(['pendiente', 'payu', 4990000], [$pago->estado, $pago->proveedor, $pago->monto_centavos]);
+        $this->assertSame(0, CompraPaquete::count());
+        $this->getJson('/api/v1/inmobiliaria/paquetes-publicacion')->assertJsonPath('simulado', false)->assertJsonPath('pasarela', 'PayU');
     }
 
     public function test_formulario_lleva_la_firma_md5_correcta(): void
@@ -78,15 +80,15 @@ class PagosPayuTest extends TestCase
         $r = $this->getJson('/api/v1/public/pagos/payu/formulario?ref=' . $pago->referencia)->assertOk();
         $campos = $r->json('data.campos');
         $this->assertSame('https://sandbox.checkout.payulatam.com/ppp-web-gateway-payu/', $r->json('data.accion'));
-        $this->assertSame(['508029', '512321', '19900', 'COP', '1'], [$campos['merchantId'], $campos['accountId'], $campos['amount'], $campos['currency'], $campos['test']]);
-        $this->assertSame(md5(self::API_KEY . '~508029~' . $pago->referencia . '~19900~COP'), $campos['signature']);
+        $this->assertSame(['508029', '512321', '49900', 'COP', '1'], [$campos['merchantId'], $campos['accountId'], $campos['amount'], $campos['currency'], $campos['test']]);
+        $this->assertSame(md5(self::API_KEY . '~508029~' . $pago->referencia . '~49900~COP'), $campos['signature']);
         $this->assertSame('https://umbral.test/pago/resultado.html', $campos['responseUrl']);
         $this->assertSame('https://umbral.test/api/v1/pagos/payu/confirmacion', $campos['confirmationUrl']);
 
         $this->getJson('/api/v1/public/pagos/payu/formulario?ref=NO-EXISTE')->assertNotFound();
     }
 
-    public function test_confirmacion_aprobada_activa_la_membresia_una_sola_vez(): void
+    public function test_confirmacion_aprobada_entrega_el_paquete_una_sola_vez(): void
     {
         $pago = $this->iniciar();
         $datos = $this->confirmacion($pago, '4');
@@ -96,7 +98,7 @@ class PagosPayuTest extends TestCase
 
         $pago->refresh();
         $this->assertSame(['aprobado', 'VISA', 'tx-4'], [$pago->estado, $pago->metodo, $pago->transaccion_id]);
-        $this->assertSame(1, Membresia::count());
+        $this->assertSame(1, CompraPaquete::count());
         $this->getJson('/api/v1/public/pagos/payu/formulario?ref=' . $pago->referencia)->assertStatus(409);
     }
 
@@ -104,12 +106,12 @@ class PagosPayuTest extends TestCase
     {
         $pago = $this->iniciar();
 
-        $this->post('/api/v1/pagos/payu/confirmacion', $this->confirmacion($pago, '4', '19900.00', 'firmafalsa'))->assertStatus(400);
+        $this->post('/api/v1/pagos/payu/confirmacion', $this->confirmacion($pago, '4', '49900.00', 'firmafalsa'))->assertStatus(400);
         $this->assertSame('pendiente', $pago->fresh()->estado);
 
         $this->post('/api/v1/pagos/payu/confirmacion', $this->confirmacion($pago, '4', '100.00'))->assertOk();
         $this->assertSame('error', $pago->fresh()->estado);
-        $this->assertSame(0, Membresia::count());
+        $this->assertSame(0, CompraPaquete::count());
     }
 
     public function test_confirmacion_rechazada_deja_el_pago_rechazado(): void
@@ -118,24 +120,25 @@ class PagosPayuTest extends TestCase
 
         $this->post('/api/v1/pagos/payu/confirmacion', $this->confirmacion($pago, '6'))->assertOk();
         $this->assertSame('rechazado', $pago->fresh()->estado);
-        $this->assertSame(0, Membresia::count());
+        $this->assertSame(0, CompraPaquete::count());
     }
 
     public function test_vuelta_del_navegador_valida_la_firma_de_respuesta(): void
     {
         $pago = $this->iniciar();
         $base = [
-            'merchantId' => '508029', 'referenceCode' => $pago->referencia, 'TX_VALUE' => '19900.00',
+            'merchantId' => '508029', 'referenceCode' => $pago->referencia, 'TX_VALUE' => '49900.00',
             'currency' => 'COP', 'transactionState' => '4', 'transactionId' => 'tx-vuelta', 'lapPaymentMethod' => 'VISA',
         ];
 
         $this->getJson('/api/v1/public/pagos/estado?' . http_build_query($base + ['signature' => 'falsa']))
             ->assertOk()->assertJsonPath('data.estado', 'pendiente');
 
-        $firma = md5(self::API_KEY . '~508029~' . $pago->referencia . '~19900.0~COP~4');
+        $firma = md5(self::API_KEY . '~508029~' . $pago->referencia . '~49900.0~COP~4');
         $this->getJson('/api/v1/public/pagos/estado?' . http_build_query($base + ['signature' => $firma]))
             ->assertOk()->assertJsonPath('data.estado', 'aprobado')->assertJsonPath('data.metodo', 'VISA')
             ->assertJsonPath('data.volver', '/inmobiliaria/membresia.html');
-        $this->assertSame(1, Membresia::count());
+        $this->assertSame(1, CompraPaquete::count());
+        $this->assertSame(10, CompraPaquete::sole()->cantidad);
     }
 }

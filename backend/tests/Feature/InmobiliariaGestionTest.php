@@ -222,20 +222,6 @@ class InmobiliariaGestionTest extends TestCase
         $this->getJson('/api/v1/inmobiliaria/visitas')->assertOk()->assertJsonCount(1, 'data');
     }
 
-    public function test_membresia_renovar_extiende_la_vigencia(): void
-    {
-        $this->actingAs($this->inmo)->postJson('/api/v1/inmobiliaria/membresia', ['plan' => 'semanal'])->assertCreated();
-        $this->postJson('/api/v1/inmobiliaria/membresia', ['plan' => 'semanal'])->assertCreated();
-
-        $fechas = Membresia::where('user_id', $this->inmo->id)->orderBy('id')->get();
-        $this->assertSame($fechas[0]->fecha_fin->toDateString(), $fechas[1]->fecha_inicio->toDateString());
-
-        $this->getJson('/api/v1/inmobiliaria/membresia')->assertOk()
-            ->assertJsonCount(2, 'historial')
-            ->assertJsonCount(3, 'planes')
-            ->assertJsonPath('vigente.dias_restantes', 14); // dos semanas seguidas
-    }
-
     public function test_perfil_y_cambio_de_clave(): void
     {
         $this->actingAs($this->inmo)->postJson('/api/v1/inmobiliaria/perfil', [

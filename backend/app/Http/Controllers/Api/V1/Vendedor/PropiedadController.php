@@ -12,8 +12,8 @@ use Illuminate\Validation\ValidationException;
  * Inmuebles del vendedor (persona).
  *
  * Reutiliza todo el CRUD de la inmobiliaria (validación, foto, Colombia, municipio,
- * "solo lo mío" por user_id) y agrega la regla del portal: SOLO se publica con una
- * membresía activa. Sin ella, el inmueble se guarda como borrador.
+ * "solo lo mío" por user_id) y la regla del portal: se publica con la publicación gratis
+ * o con una de un paquete comprado; sin ninguna, queda en espera de pago.
  *
  * Fotos del vendedor: entre 5 y 15 en total (la principal + la galería).
  * El MÁXIMO lo controla el servidor aquí; el MÍNIMO lo exige el formulario
@@ -40,18 +40,12 @@ class PropiedadController extends BasePropiedadController
         return parent::store($request);
     }
 
-        public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $respuesta = parent::index($request);
         $cuerpo = $respuesta->getData(true);
         $cuerpo['min_fotos'] = self::MIN_FOTOS_TOTAL;
         $cuerpo['max_fotos'] = self::MAX_FOTOS_TOTAL;
-
-        $vigentes = MembresiaController::vigentesPorPropiedad($request->user()->id);
-        foreach ($cuerpo['data'] as $i => $inmueble) {
-            $m = $vigentes->get($inmueble['id']);
-            $cuerpo['data'][$i]['membresia'] = $m ? MembresiaController::formato($m) : null;
-        }
         $respuesta->setData($cuerpo);
 
         return $respuesta;

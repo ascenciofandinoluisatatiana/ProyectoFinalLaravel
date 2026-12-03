@@ -128,7 +128,7 @@ class VendedorPublicacionTest extends TestCase
         $this->postJson('/api/v1/vendedor/propiedades', $this->datosPropiedad() + ['captcha' => 'bueno'])->assertCreated();
     }
 
-    public function test_sin_membresia_se_publica_igual_en_la_zona_normal(): void
+    public function test_al_publicar_sale_en_el_portal_sin_niveles_pagados(): void
     {
         $r = $this->actingAs($this->vendedor)
             ->postJson('/api/v1/vendedor/propiedades', $this->datosPropiedad(['estado' => 'publicada']))
@@ -137,8 +137,10 @@ class VendedorPublicacionTest extends TestCase
         auth()->logout();
         $publico = collect($this->getJson('/api/v1/public/propiedades')->assertOk()->json('data'))->firstWhere('id', $r->json('data.id'));
         $this->assertNotNull($publico);
-        $this->assertFalse($publico['prem']);   // zona normal: no está posicionado
-        $this->assertNull($publico['tier']);
+        // Ya no hay Oro, Plata, Bronce ni posicionamiento: el portal no manda esos datos
+        $this->assertArrayNotHasKey('prem', $publico);
+        $this->assertArrayNotHasKey('tier', $publico);
+        $this->assertArrayNotHasKey('pos', $publico);
     }
 
     public function test_un_borrador_no_lo_ve_el_invitado(): void
@@ -167,70 +169,6 @@ class VendedorPublicacionTest extends TestCase
         $this->assertContains($id, $this->idsPublicos());
         $this->patchJson("/api/v1/vendedor/propiedades/{$id}/estado", ['estado' => 'vendida'])->assertOk();
         $this->assertNotContains($id, $this->idsPublicos());
-    }
-
-    public function test_membresia_vencida_no_posiciona_pero_el_inmueble_sigue_publicado(): void
-    {
-        $id = $this->actingAs($this->vendedor)->postJson('/api/v1/vendedor/propiedades', $this->datosPropiedad())
-            ->assertCreated()->json('data.id');
-        Membresia::create([
-            'user_id' => $this->vendedor->id, 'propiedad_id' => $id, 'plan' => 'semanal', 'precio' => 19900, 'estado' => 'activa',
-            'fecha_inicio' => now('America/Bogota')->subDays(20)->toDateString(), 'fecha_fin' => now('America/Bogota')->subDays(13)->toDateString(),
-        ]);
-
-        $publico = collect($this->getJson('/api/v1/public/propiedades')->assertOk()->json('data'))->firstWhere('id', $id);
-        $this->assertNotNull($publico);
-        $this->assertFalse($publico['prem']);
-        $this->getJson('/api/v1/vendedor/propiedades')->assertOk()->assertJsonPath('data.0.membresia', null);
-    }
-
-    public function test_la_membresia_posiciona_solo_el_inmueble_pagado(): void
-    {
-        $this->vendedor->forceFill(['publicaciones_gratis' => 5])->save();   // con 1 sola gratis, la segunda quedaría en espera de pago
-        $this->actingAs($this->vendedor);
-        $a = $this->postJson('/api/v1/vendedor/propiedades', $this->datosPropiedad(['barrio' => 'Belén']))->assertCreated()->json('data.id');
-        $b = $this->postJson('/api/v1/vendedor/propiedades', $this->datosPropiedad(['barrio' => 'Cádiz']))->assertCreated()->json('data.id');
-
-        // Paga la membresía solo del primero (pago simulado: se activa al instante)
-        $this->postJson('/api/v1/vendedor/membresia', ['oferta_id' => $this->oferta('quincenal'), 'propiedad_id' => $a])
-            ->assertCreated();
-
-        $publicos = collect($this->getJson('/api/v1/public/propiedades')->assertOk()->json('data'))->keyBy('id');
-        $this->assertTrue($publicos[$a]['prem']);
-        $this->assertSame('plata', $publicos[$a]['tier']);
-        $this->assertFalse($publicos[$b]['prem']);     // el otro sigue en la zona normal
-        $this->assertSame($a, $publicos->keys()->first()); // el posicionado va primero
-
-        // El panel del vendedor muestra la membresía de cada inmueble
-        $panel = collect($this->getJson('/api/v1/vendedor/propiedades')->assertOk()->json('data'))->keyBy('id');
-        $this->assertSame('quincenal', $panel[$a]['membresia']['plan']);
-        $this->assertNull($panel[$b]['membresia']);
-    }
-
-    public function test_un_inmueble_ya_posicionado_no_se_compra_dos_veces(): void
-    {
-        $id = $this->actingAs($this->vendedor)->postJson('/api/v1/vendedor/propiedades', $this->datosPropiedad())->json('data.id');
-        $oferta = $this->oferta('semanal');
-
-        $this->postJson('/api/v1/vendedor/membresia', ['oferta_id' => $oferta, 'propiedad_id' => $id])->assertCreated();
-        $this->postJson('/api/v1/vendedor/membresia', ['oferta_id' => $oferta, 'propiedad_id' => $id])
-            ->assertStatus(422)->assertJsonValidationErrors(['propiedad_id']);
-    }
-
-    public function test_la_membresia_exige_inmueble_propio_y_que_siga_en_el_portal(): void
-    {
-        $this->actingAs($this->vendedor);
-
-        $this->postJson('/api/v1/vendedor/membresia', ['oferta_id' => $this->oferta('semanal')])
-            ->assertStatus(422)->assertJsonValidationErrors(['propiedad_id']);
-
-        $otro = $this->usuario('vendedor');
-        $ajena = Propiedad::create(array_merge($this->datosPropiedad(), ['user_id' => $otro->id, 'estado' => 'publicada']));
-        $this->postJson('/api/v1/vendedor/membresia', ['oferta_id' => $this->oferta('semanal'), 'propiedad_id' => $ajena->id])->assertNotFound();
-
-        $vendida = Propiedad::create(array_merge($this->datosPropiedad(), ['user_id' => $this->vendedor->id, 'estado' => 'vendida']));
-        $this->postJson('/api/v1/vendedor/membresia', ['oferta_id' => $this->oferta('semanal'), 'propiedad_id' => $vendida->id])
-            ->assertStatus(422)->assertJsonValidationErrors(['propiedad_id']);
     }
 
     public function test_eliminar_el_inmueble_lo_quita_de_la_busqueda(): void
@@ -289,15 +227,10 @@ class VendedorPublicacionTest extends TestCase
         $this->postJson('/api/v1/vendedor/sesion', ['email' => $inmo->email, 'password' => 'Umbral2026*'])->assertStatus(403);
     }
 
-    public function test_membresia_contactos_y_visitas_del_vendedor(): void
+    public function test_contactos_y_visitas_del_vendedor(): void
     {
         $id = $this->actingAs($this->vendedor)->postJson('/api/v1/vendedor/propiedades', $this->datosPropiedad())
             ->assertJsonPath('data.estado', 'publicada')->json('data.id');
-
-        $this->postJson('/api/v1/vendedor/membresia', ['oferta_id' => $this->oferta('quincenal'), 'propiedad_id' => $id])
-            ->assertCreated();
-        $this->getJson('/api/v1/vendedor/membresia')->assertOk()
-            ->assertJsonPath('vigentes.0.plan', 'quincenal')->assertJsonPath('vigentes.0.propiedad_id', $id);
 
         // Un invitado deja su contacto y el vendedor lo ve en su panel
         auth()->logout();

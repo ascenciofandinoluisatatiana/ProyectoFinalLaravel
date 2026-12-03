@@ -124,7 +124,7 @@ class PagoController extends Controller
             if ($pago->usuario?->role?->nombre === 'vendedor') {
                 return $pago->propiedad?->operacion === 'arriendo' ? '/vendedor/arrendar.html' : '/vendedor/vender.html';            }
 
-            // Membresía de una publicación → vuelve a Propiedades, donde se ve destacada
+            // Paquete de publicaciones → vuelve a su página; un pago viejo de una publicación → a Propiedades
             return $pago->propiedad_id ? '/inmobiliaria/propiedades.html' : '/inmobiliaria/membresia.html';
         }
 

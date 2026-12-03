@@ -90,101 +90,6 @@ class PlanesPublicacionTest extends TestCase
 
     /* ---------------- B1 / B3: planes y compra ---------------- */
 
-    public function test_la_lista_de_planes_trae_los_dos_tipos_con_su_precio(): void
-    {
-        $inmo = $this->usuario('inmobiliaria');
-
-        foreach ([$this->vendedor, $inmo] as $quien) {
-            $ruta = $quien->is($inmo) ? 'inmobiliaria' : 'vendedor';
-            $this->actingAs($quien)->getJson("/api/v1/{$ruta}/planes-publicacion")
-                ->assertOk()
-                ->assertJsonCount(3, 'normal')
-                ->assertJsonCount(3, 'posicionamiento')
-                ->assertJsonStructure(['normal' => [['id', 'tipo', 'dias', 'precio']], 'posicionamiento' => [['id', 'tipo', 'dias', 'precio']]]);
-        }
-    }
-
-    public function test_publicar_normal_en_modo_simulado_publica_y_guarda_la_fecha_de_fin(): void
-    {
-        $id = $this->crear(['estado' => 'borrador']);
-        DB::table('propiedades')->where('id', $id)->update(['en_espera_pago' => true]);
-        $plan = $this->plan('normal', 7);
-
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/publicar-normal", ['plan_id' => $plan->id])
-            ->assertCreated()->assertJsonPath('checkout_url', null);
-
-        $p = Propiedad::findOrFail($id);
-        $this->assertSame('publicada', $p->estado);
-        $this->assertFalse((bool) $p->en_espera_pago);
-        $this->assertTrue(Carbon::parse($p->publicada_hasta)->between(now()->addDays(6)->addHours(23), now()->addDays(7)->addMinute()));
-        $this->assertContains($id, $this->idsPublicos());
-        $this->assertSame('aprobado', Pago::where('propiedad_id', $id)->value('estado'));
-    }
-
-    public function test_publicar_normal_solo_sirve_para_borradores_o_para_renovar(): void
-    {
-        $id = $this->crear();
-        $this->patchJson("/api/v1/vendedor/propiedades/{$id}/estado", ['estado' => 'pausada'])->assertOk();
-
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/publicar-normal", ['plan_id' => $this->plan('normal', 7)->id])
-            ->assertStatus(422)->assertJsonValidationErrors('plan_id');
-    }
-
-    public function test_renovar_una_publicacion_normal_suma_los_dias(): void
-    {
-        $id = $this->crear(['estado' => 'borrador']);
-        $plan = $this->plan('normal', 7);
-
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/publicar-normal", ['plan_id' => $plan->id])->assertCreated();
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/publicar-normal", ['plan_id' => $plan->id])->assertCreated();
-
-        $hasta = Carbon::parse(Propiedad::findOrFail($id)->publicada_hasta);
-        $this->assertTrue($hasta->between(now()->addDays(13)->addHours(23), now()->addDays(14)->addMinute()));
-    }
-
-    public function test_un_plan_desactivado_o_de_otro_tipo_no_se_puede_comprar(): void
-    {
-        $id = $this->crear(['estado' => 'borrador']);
-        $normal = $this->plan('normal', 7);
-
-        PlanPublicacion::whereKey($normal->id)->update(['activo' => false]);
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/publicar-normal", ['plan_id' => $normal->id])
-            ->assertStatus(422)->assertJsonPath('errors.plan_id.0', 'Ese plan ya no está disponible.');
-
-        // Un plan de posicionamiento no sirve para publicar
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/publicar-normal", ['plan_id' => $this->plan('posicionamiento', 7)->id])
-            ->assertStatus(422)->assertJsonPath('errors.plan_id.0', 'Ese plan ya no está disponible.');
-
-        // Sin plan
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/publicar-normal", [])
-            ->assertStatus(422)->assertJsonPath('errors.plan_id.0', 'Elige un plan.');
-    }
-
-    public function test_posicionar_una_publicada_guarda_la_fecha_y_los_dias_se_suman(): void
-    {
-        $id = $this->crear();
-        $plan = $this->plan('posicionamiento', 7);
-
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/posicionar", ['plan_id' => $plan->id])
-            ->assertCreated()->assertJsonPath('checkout_url', null);
-        $this->postJson("/api/v1/vendedor/propiedades/{$id}/posicionar", ['plan_id' => $plan->id])->assertCreated();
-
-        $hasta = Carbon::parse(Propiedad::findOrFail($id)->posicionada_hasta);
-        $this->assertTrue($hasta->between(now()->addDays(13)->addHours(23), now()->addDays(14)->addMinute()));
-    }
-
-    public function test_no_se_posiciona_un_borrador_ni_una_propiedad_con_oro_plata_o_bronce(): void
-    {
-        $borrador = $this->crear(['estado' => 'borrador']);
-        $this->postJson("/api/v1/vendedor/propiedades/{$borrador}/posicionar", ['plan_id' => $this->plan('posicionamiento', 7)->id])
-            ->assertStatus(422)->assertJsonPath('errors.plan_id.0', 'Solo se puede posicionar una propiedad publicada.');
-
-        $conMedalla = $this->crear(['direccion' => 'Cl 9 # 3-10']);
-        $this->medalla($conMedalla);
-        $this->postJson("/api/v1/vendedor/propiedades/{$conMedalla}/posicionar", ['plan_id' => $this->plan('posicionamiento', 7)->id])
-            ->assertStatus(422)->assertJsonPath('errors.plan_id.0', 'Esta propiedad ya está posicionada con Oro, Plata o Bronce.');
-    }
-
     public function test_nadie_compra_planes_para_la_propiedad_de_otro(): void
     {
         $id = $this->crear(['estado' => 'borrador']);
@@ -197,34 +102,6 @@ class PlanesPublicacionTest extends TestCase
     }
 
     /* ---------------- B5b: fechas en los listados de los paneles ---------------- */
-
-    public function test_el_listado_del_vendedor_trae_las_fechas_y_si_esta_posicionada(): void
-    {
-        $id = $this->crear();
-        DB::table('propiedades')->where('id', $id)->update(['publicada_hasta' => now()->addDays(5), 'posicionada_hasta' => now()->addDays(3)]);
-
-        $this->getJson('/api/v1/vendedor/propiedades')->assertOk()
-            ->assertJsonPath('data.0.pos', true)
-            ->assertJsonStructure(['data' => [['publicada_hasta', 'posicionada_hasta', 'pos']]]);
-
-        DB::table('propiedades')->where('id', $id)->update(['posicionada_hasta' => now()->subDay()]);
-        $this->getJson('/api/v1/vendedor/propiedades')->assertJsonPath('data.0.pos', false);
-    }
-
-    public function test_el_listado_de_la_inmobiliaria_trae_las_fechas_y_si_esta_posicionada(): void
-    {
-        $inmo = $this->usuario('inmobiliaria', ['publicaciones_gratis' => 5]);
-        $casa = Propiedad::create([
-            'user_id' => $inmo->id, 'tipo' => 'casa', 'operacion' => 'venta', 'precio' => 100000000,
-            'departamento' => 'Tolima', 'ciudad' => 'Ibagué', 'barrio' => 'Belén', 'direccion' => 'Cl 1',
-            'lat' => 4.43, 'lng' => -75.2, 'habitaciones' => 3, 'banos' => 2, 'parqueaderos' => 1, 'area' => 120, 'estado' => 'publicada',
-        ]);
-        DB::table('propiedades')->where('id', $casa->id)->update(['posicionada_hasta' => now()->addDays(2)]);
-
-        $this->actingAs($inmo)->getJson('/api/v1/inmobiliaria/propiedades')->assertOk()
-            ->assertJsonPath('data.0.pos', true)
-            ->assertJsonStructure(['data' => [['publicada_hasta', 'posicionada_hasta', 'pos']]]);
-    }
 
     /* ---------------- B4: vencimiento automático ---------------- */
 
@@ -278,21 +155,6 @@ class PlanesPublicacionTest extends TestCase
     }
 
     /* ---------------- B5: orden y filtros en la API pública ---------------- */
-
-    public function test_el_portal_ordena_medalla_luego_posicionadas_luego_normales_por_fecha(): void
-    {
-        $conMedalla = $this->crear(['direccion' => 'Cl 1 # 1-1']);
-        $posicionada = $this->crear(['direccion' => 'Cl 2 # 2-2']);
-        $normalVieja = $this->crear(['direccion' => 'Cl 3 # 3-3']);
-        $normalNueva = $this->crear(['direccion' => 'Cl 4 # 4-4']);
-
-        $this->medalla($conMedalla);
-        DB::table('propiedades')->where('id', $posicionada)->update(['posicionada_hasta' => now()->addDays(5)]);
-
-        $orden = array_values(array_intersect($this->idsPublicos(), [$conMedalla, $posicionada, $normalVieja, $normalNueva]));
-
-        $this->assertSame([$conMedalla, $posicionada, $normalNueva, $normalVieja], $orden);
-    }
 
     public function test_una_posicionada_vencida_vuelve_a_su_lugar_por_fecha(): void
     {

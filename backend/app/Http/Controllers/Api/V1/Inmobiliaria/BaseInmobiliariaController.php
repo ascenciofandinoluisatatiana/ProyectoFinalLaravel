@@ -74,31 +74,4 @@ abstract class BaseInmobiliariaController extends Controller
         return $p ? ucfirst($p->tipo) . ' en ' . $p->barrio . ', ' . $p->ciudad : 'Propiedad eliminada';
     }
 
-    protected function destacados(array $idsPropiedades): array
-    {
-        if (! $idsPropiedades) {
-            return [];
-        }
-        $hoy = Carbon::now('America/Bogota')->startOfDay();
-
-        return Membresia::whereIn('propiedad_id', $idsPropiedades)
-            ->where('estado', 'activa')
-            ->whereDate('fecha_inicio', '<=', $hoy->toDateString())
-            ->whereDate('fecha_fin', '>=', $hoy->toDateString())
-            ->get()
-            ->groupBy('propiedad_id')
-            ->map(function ($membresias) use ($hoy) {
-                $mejor = $membresias->sortByDesc(fn (Membresia $m) => (float) $m->precio)->first();
-                $fin = $membresias->max(fn (Membresia $m) => $m->fecha_fin->toDateString());
-
-                return [
-                    'plan' => $mejor->plan,
-                    'nombre_plan' => Membresia::NOMBRES_PLAN[$mejor->plan] ?? $mejor->plan,
-                    'en_paquete' => $membresias->contains(fn (Membresia $m) => $m->paquete_id !== null),
-                    'fecha_fin' => $fin,
-                    'dias_restantes' => (int) $hoy->diffInDays(Carbon::parse($fin, 'America/Bogota')),
-                ];
-            })
-            ->all();
-    }
 }

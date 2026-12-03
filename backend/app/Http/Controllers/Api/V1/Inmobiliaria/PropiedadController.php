@@ -49,17 +49,10 @@ class PropiedadController extends BaseInmobiliariaController
         }
 
         $listado = $this->listado($consulta->latest()->latest('id'), $request,
-            fn (Propiedad $p) => $this->formato($p),
-            fn ($pagina) => $this->conDestacados($pagina));
+            fn (Propiedad $p) => $this->formato($p));
 
         return response()->json($listado + [
             'captcha_site_key' => app(CaptchaService::class)->claveSitio(),
-            'planes' => collect(\App\Models\PlanMembresia::precios())->map(fn ($precio, $plan) => [
-                'plan' => $plan,
-                'nombre' => \App\Models\Membresia::NOMBRES_PLAN[$plan] ?? $plan,
-                'precio' => $precio,
-                'dias' => ['semanal' => 7, 'quincenal' => 15, 'mensual' => 30][$plan] ?? null,
-            ])->values()->all(),
             'caracteristicas' => Propiedad::CARACTERISTICAS,
             'max_fotos' => Propiedad::MAX_FOTOS,
             'publicaciones_gratis' => (int) $this->inmobiliaria($request)->publicaciones_gratis,
@@ -349,15 +342,6 @@ class PropiedadController extends BaseInmobiliariaController
         return app(ImagenService::class);
     }
 
-    private ?array $destacadosCache = null;
-
-    private function conDestacados($propiedades)
-    {
-        $this->destacadosCache = $this->destacados($propiedades->pluck('id')->all());
-
-        return $propiedades;
-    }
-
     private function formato(Propiedad $p): array
     {
         return [
@@ -381,8 +365,6 @@ class PropiedadController extends BaseInmobiliariaController
             'en_espera_pago' => (bool) $p->en_espera_pago,
             'es_gratis' => (bool) $p->es_gratis,
             'publicada_hasta' => $p->publicada_hasta ? \Illuminate\Support\Carbon::parse($p->publicada_hasta)->toIso8601String() : null,
-            'posicionada_hasta' => $p->posicionada_hasta ? \Illuminate\Support\Carbon::parse($p->posicionada_hasta)->toIso8601String() : null,
-            'pos' => (bool) ($p->posicionada_hasta && \Illuminate\Support\Carbon::parse($p->posicionada_hasta)->isFuture()),
             'imagen' => $this->urlImagen($p->imagen),
             'descripcion' => $p->descripcion,
             'pisos' => $p->pisos,
@@ -395,7 +377,6 @@ class PropiedadController extends BaseInmobiliariaController
             'contactos' => (int) ($p->leads_count ?? 0),
             'visitas' => (int) ($p->visitas_count ?? 0),
             'creada' => $p->created_at?->toIso8601String(),
-            'destacado' => $this->destacadosCache[$p->id] ?? ($this->destacadosCache === null ? ($this->destacados([$p->id])[$p->id] ?? null) : null),
         ];
     }
 

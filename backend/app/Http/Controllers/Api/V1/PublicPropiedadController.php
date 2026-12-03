@@ -9,13 +9,9 @@ use Illuminate\Http\Request;
 
 class PublicPropiedadController extends Controller
 {
-    private static function premiumSql(): string
+    /** Puntaje orgánico de la ficha (completa, verificada, reciente y con contactos): solo informativo. */
+    private static function puntajeSql(): string
     {
-        // Fecha de hoy en Colombia (no viene del usuario, es segura para el SQL)
-        $hoy = \Illuminate\Support\Carbon::now('America/Bogota')->toDateString();
-        // Hora del servidor (UTC), igual que se guardan publicada_hasta y posicionada_hasta
-        $ahora = \Illuminate\Support\Carbon::now()->toDateTimeString();
-
         // PostgreSQL (el portal) y SQLite (pruebas automáticas) nombran distinto algunas funciones
         $sqlite = \Illuminate\Support\Facades\DB::getDriverName() === 'sqlite';
         $mayor = $sqlite ? 'MAX' : 'GREATEST';
@@ -24,15 +20,7 @@ class PublicPropiedadController extends Controller
             ? "CAST((julianday('now') - julianday(COALESCE(propiedades.updated_at, propiedades.created_at, 'now'))) / 7 AS INTEGER)"
             : "FLOOR(EXTRACT(EPOCH FROM (NOW() - COALESCE(propiedades.updated_at, propiedades.created_at, NOW()))) / 604800)";
 
-        // Nivel de membresía vigente HOY: 3 = Oro (mensual), 2 = Plata (quincenal), 1 = Bronce (semanal), 0 = sin membresía
-        $nivel = "COALESCE((SELECT MAX(CASE m.plan WHEN 'mensual' THEN 3 WHEN 'quincenal' THEN 2 WHEN 'semanal' THEN 1 ELSE 0 END)
-            FROM membresias m
-            WHERE (m.propiedad_id = propiedades.id OR (m.propiedad_id IS NULL AND m.user_id = propiedades.user_id))
-              AND m.estado = 'activa'
-              AND DATE(m.fecha_inicio) <= '{$hoy}'
-              AND DATE(m.fecha_fin) >= '{$hoy}'), 0)";
-        // Puntaje orgánico (posicionamiento sin pago): ficha completa + verificación + frescura + contactos
-        $score = "CAST(ROUND(
+        return "CAST(ROUND(
               (CASE WHEN propiedades.verificada THEN 20 ELSE 0 END)
             + (CASE WHEN COALESCE(length(trim(propiedades.descripcion)), 0) >= 80 THEN 15
                     WHEN COALESCE(length(trim(propiedades.descripcion)), 0) > 0 THEN 8 ELSE 0 END)
@@ -42,12 +30,7 @@ class PublicPropiedadController extends Controller
             + (CASE WHEN propiedades.pisos IS NOT NULL OR propiedades.antiguedad IS NOT NULL THEN 5 ELSE 0 END)
             + {$mayor}(0, 25 - {$semanas})
             + {$menor}(15, 3 * (SELECT COUNT(*) FROM leads l WHERE l.propiedad_id = propiedades.id))
-        ) AS INTEGER)";
-
-        // Normal con posicionamiento pagado vigente
-        $pos = "(propiedades.posicionada_hasta IS NOT NULL AND propiedades.posicionada_hasta > '{$ahora}')";
-
-        return "{$nivel} AS nivel, ({$nivel}) > 0 AS prem, {$score} AS score, {$pos} AS pos";
+        ) AS INTEGER) AS score";
     }
 
     /** Vendedor con su promedio de estrellas y total de reseñas (una sola consulta para todas las propiedades). */
@@ -70,7 +53,7 @@ class PublicPropiedadController extends Controller
         return $q->whereHas('vendedor', fn ($u) => $u->where('estado', 'activo'));
     }
 
-    /** Una normal por tiempo con la publicación vencida no se muestra (aunque el comando de cada hora aún no haya corrido). */
+    /** Una publicación vencida (30 o 60 días) no se muestra aunque el comando de cada hora aún no la haya eliminado. */
     private static function vigente(): \Closure
     {
         return fn ($q) => $q->whereNull('propiedades.publicada_hasta')
@@ -92,7 +75,7 @@ class PublicPropiedadController extends Controller
 
         $q = self::conCuentaActiva(Propiedad::query())
             ->select('propiedades.*')
-            ->selectRaw(self::premiumSql())
+            ->selectRaw(self::puntajeSql())
             ->with(['vendedor' => self::vendedorConResenas(), 'fotos'])
             ->where('estado', 'publicada')
             ->where(self::vigente())
@@ -104,9 +87,7 @@ class PublicPropiedadController extends Controller
             ->when($areaMin !== false && $areaMin !== null, fn ($q) => $q->where('area', '>=', $areaMin))
             ->when($banosMin !== false && $banosMin !== null, fn ($q) => $q->where('banos', '>=', $banosMin))
             ->when($estrato !== false && $estrato !== null, fn ($q) => $q->where('estrato', $estrato))
-            // Oro, Plata y Bronce → normales posicionadas → normales por fecha (la más nueva primero)
-            ->orderByDesc('nivel')
-            ->orderByDesc('pos')
+            // Sin niveles pagados: todas se muestran igual, la más nueva primero
             ->orderByDesc('propiedades.created_at')
             ->orderByDesc('propiedades.id');
 
@@ -117,7 +98,7 @@ class PublicPropiedadController extends Controller
     {
         $p = self::conCuentaActiva(Propiedad::query())
             ->select('propiedades.*')
-            ->selectRaw(self::premiumSql())
+            ->selectRaw(self::puntajeSql())
             ->with(['vendedor' => self::vendedorConResenas(), 'fotos'])
             ->where('estado', 'publicada')
             ->where(self::vigente())

@@ -85,7 +85,7 @@ class VentasNotificacionesTest extends TestCase
 
         $this->getJson('/api/v1/inmobiliaria/propiedades?pagina=2&por_pagina=12')->assertOk()
             ->assertJsonCount(3, 'data')->assertJsonPath('meta.total', 15)->assertJsonPath('meta.paginas', 2)
-            ->assertJsonStructure(['planes', 'caracteristicas']);
+            ->assertJsonStructure(['caracteristicas']);
         $this->getJson('/api/v1/inmobiliaria/contactos?pagina=1')->assertOk()
             ->assertJsonCount(12, 'data')->assertJsonPath('meta.total', 14)->assertJsonStructure(['totales']);
         $this->getJson('/api/v1/inmobiliaria/visitas?pagina=2')->assertOk()->assertJsonCount(1, 'data');
@@ -144,8 +144,13 @@ class VentasNotificacionesTest extends TestCase
     {
         $casa = $this->propiedad();
         $this->actingAs($this->inmo);
-        $this->postJson("/api/v1/inmobiliaria/propiedades/{$casa->id}/destacar", ['plan' => 'mensual'])->assertSuccessful();
-        $this->postJson("/api/v1/inmobiliaria/propiedades/{$casa->id}/destacar", ['plan' => 'semanal'])->assertSuccessful();
+        // Dos pagos aprobados del sistema anterior por esta publicación (siguen en el historial)
+        foreach (['mensual' => 5990000, 'semanal' => 1990000] as $plan => $centavos) {
+            Pago::create([
+                'referencia' => 'X-' . $plan, 'concepto' => 'membresia', 'user_id' => $this->inmo->id, 'propiedad_id' => $casa->id,
+                'plan' => $plan, 'monto_centavos' => $centavos, 'moneda' => 'COP', 'estado' => 'aprobado', 'proveedor' => 'simulado',
+            ]);
+        }
         Pago::create([
             'referencia' => 'X-R', 'concepto' => 'membresia', 'user_id' => $this->inmo->id, 'plan' => 'semanal',
             'monto_centavos' => 1990000, 'moneda' => 'COP', 'estado' => 'rechazado', 'proveedor' => 'wompi',

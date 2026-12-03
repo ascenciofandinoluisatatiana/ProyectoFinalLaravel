@@ -86,8 +86,10 @@
         'linear-gradient(90deg,rgba(239,242,250,.80) 0%,rgba(239,242,250,.67) 32%,rgba(239,242,250,.34) 56%,rgba(239,242,250,.06) 78%,rgba(239,242,250,.18) 100%),',
         'linear-gradient(180deg,rgba(239,242,250,.02) 42%,rgba(239,242,250,.40) 100%)}',
         '@media (max-width:700px){',
-        '[data-galeria="hero"] .gf-capa{opacity:.55}',
-        '[data-galeria="hero"] .gf-velo,[data-theme="light"] [data-galeria="hero"] .gf-velo{background-image:linear-gradient(180deg,var(--fondo,#09090b) 0%,transparent 45%)}',
+        '[data-galeria="hero"] .gf-fondo{display:none}',
+        '[data-galeria="hero"] .gf-foto{object-fit:cover}',
+        '[data-galeria="hero"] .gf-velo{background-image:linear-gradient(180deg,rgba(9,9,11,.84) 0%,rgba(9,9,11,.60) 42%,rgba(9,9,11,.18) 72%,rgba(9,9,11,.42) 100%)}',
+        '[data-theme="light"] [data-galeria="hero"] .gf-velo{background-image:linear-gradient(180deg,rgba(239,242,250,.86) 0%,rgba(239,242,250,.66) 42%,rgba(239,242,250,.22) 72%,rgba(239,242,250,.34) 100%)}',
         '}',
 
         /* App: velo parejo para leer el texto de la pantalla */
@@ -126,6 +128,7 @@
             var movil = cw < 701;
             var izq = (tipo === 'hero' && !movil) ? cw - w : (cw - w) / 2;      // en el Inicio la foto va a la derecha (el texto a la izquierda)
             var arr = (tipo === 'hero' && movil) ? ch - h : (ch - h) / 2;       // en celular, abajo
+            if (tipo === 'hero' && movil) { w = cw; h = ch; izq = 0; arr = 0; }   // en celular la foto cubre todo el Inicio (object-fit: cover)
             var p = s.querySelector('.gf-pos'), st = p.style;
             st.left = izq.toFixed(1) + 'px'; st.top = arr.toFixed(1) + 'px'; st.width = w.toFixed(1) + 'px'; st.height = h.toFixed(1) + 'px';
             st.setProperty('--fl', izq > 1 ? '30%' : '0%');

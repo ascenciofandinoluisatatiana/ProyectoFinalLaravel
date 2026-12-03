@@ -9,6 +9,7 @@ use App\Services\CaptchaService;
 use App\Services\ImagenService;
 use App\Services\Inmobiliaria\ComisionService;
 use App\Services\Publicaciones\LimiteGratisService;
+use App\Services\Publicaciones\PaquetesPublicacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -75,7 +76,7 @@ class PropiedadController extends BaseInmobiliariaController
         $datos['verificada'] = false;
 
         $enEspera = false;
-        if ($datos['estado'] === 'publicada' && ! app(LimiteGratisService::class)->puedePublicar($datos['user_id'])) {
+        if ($datos['estado'] === 'publicada' && ! app(PaquetesPublicacionService::class)->puedePublicar($datos['user_id'])) {
             $datos['estado'] = 'borrador';
             $datos['en_espera_pago'] = $enEspera = true;
         }
@@ -94,6 +95,12 @@ class PropiedadController extends BaseInmobiliariaController
                 $this->imagenes()->borrar($subida['ruta']);
             }
             throw $e;
+        }
+
+        // Publicada: gasta la publicación gratis o una del paquete y queda con su fecha de vencimiento (30 o 60 días)
+        if ($propiedad->estado === 'publicada' && app(PaquetesPublicacionService::class)->publicar($propiedad) === null) {
+            $propiedad->update(['estado' => 'borrador', 'en_espera_pago' => true]);
+            $enEspera = true;
         }
 
         return response()->json([
@@ -157,13 +164,18 @@ class PropiedadController extends BaseInmobiliariaController
         $enEspera = false;
         $cambios = ['estado' => $datos['estado'], 'en_espera_pago' => false];
 
-        if ($datos['estado'] === 'publicada' && $antes !== 'publicada'
-            && ! $this->tienePlanVigente($propiedad)
-            && ! app(LimiteGratisService::class)->puedePublicar($propiedad->user_id, $propiedad->id)) {
+        $nuevaPublicacion = $datos['estado'] === 'publicada' && $antes !== 'publicada' && ! $this->tienePlanVigente($propiedad);
+        if ($nuevaPublicacion && ! app(PaquetesPublicacionService::class)->puedePublicar($propiedad->user_id)) {
             $cambios = ['estado' => 'borrador', 'en_espera_pago' => true];
             $enEspera = true;
         }
         $propiedad->update($cambios);
+
+        // Gasta la publicación gratis o una del paquete y fija el vencimiento (30 o 60 días)
+        if ($nuevaPublicacion && ! $enEspera && app(PaquetesPublicacionService::class)->publicar($propiedad) === null) {
+            $propiedad->update(['estado' => 'borrador', 'en_espera_pago' => true]);
+            $enEspera = true;
+        }
 
         $comisiones = app(ComisionService::class);
         $comision = null;
@@ -255,7 +267,7 @@ class PropiedadController extends BaseInmobiliariaController
     {
         $propiedad = $this->propiedadPropia($request, $id);
         $rutas = $propiedad->fotos->pluck('ruta')->push($propiedad->imagen)->filter()->all();
-        $propiedad->delete();
+        $propiedad->forceDelete();   // la persona la borra a propósito: se va de verdad (el borrado suave es solo para las que vencen)
         foreach ($rutas as $ruta) {
             $this->borrarArchivo($ruta);
         }

@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Propiedad extends Model
 {
+    use SoftDeletes;   // al vencer (30 o 60 días) se elimina pero queda guardada
+
     protected $table = 'propiedades';
 
     protected $guarded = [];

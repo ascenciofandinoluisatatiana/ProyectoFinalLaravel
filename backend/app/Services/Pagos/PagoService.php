@@ -2,16 +2,19 @@
 
 namespace App\Services\Pagos;
 
+use App\Models\CompraPaquete;
 use App\Models\Membresia;
 use App\Models\Movimiento;
 use App\Models\Pago;
 use App\Models\OfertaPaquete;
 use App\Models\OfertaVendedor;
 use App\Models\PaqueteMembresia;
+use App\Models\PaquetePublicacion;
 use App\Models\PlanMembresia;
 use App\Models\PlanPublicacion;
 use App\Models\Propiedad;
 use App\Models\User;
+use App\Services\Publicaciones\PaquetesPublicacionService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -179,6 +182,35 @@ class PagoService
                 'dias' => $plan->dias,
             ], JSON_UNESCAPED_UNICODE),
             'monto_centavos' => (int) $plan->precio * 100,
+            'moneda' => 'COP',
+            'proveedor' => $this->modo(),
+            'pagador_nombre' => $usuario->name,
+            'pagador_correo' => $usuario->email,
+        ]);
+
+        return $this->siguientePaso($pago);
+    }
+
+    /**
+     * Paquete de publicaciones (1, 10, 20, 100...): se guarda una copia de lo cotizado; al aprobarse la cuenta recibe
+     * esas publicaciones y se publican solas las propiedades que estaban "en espera de pago".
+     */
+    public function iniciarPaquetePublicacion(User $usuario, PaquetePublicacion $paquete): array
+    {
+        $pago = Pago::create([
+            'referencia' => $this->nuevaReferencia('PAQ'),
+            'concepto' => 'membresia',
+            'user_id' => $usuario->id,
+            'plan' => $paquete->nombre,
+            'oferta_datos' => json_encode([
+                'rol' => 'paquete_publicacion',
+                'paquete_publicacion_id' => $paquete->id,
+                'nombre' => $paquete->nombre,
+                'cantidad' => (int) $paquete->cantidad,
+                'dias' => (int) $paquete->dias,
+                'precio' => (int) $paquete->precio,
+            ], JSON_UNESCAPED_UNICODE),
+            'monto_centavos' => (int) $paquete->precio * 100,
             'moneda' => 'COP',
             'proveedor' => $this->modo(),
             'pagador_nombre' => $usuario->name,
@@ -552,6 +584,11 @@ class PagoService
     private function aplicar(Pago $pago): void
     {
         $copia = $pago->oferta_datos ? (json_decode($pago->oferta_datos, true) ?: []) : [];
+        if (($copia['rol'] ?? null) === 'paquete_publicacion') {
+            $this->activarPaquetePublicacion($pago, $copia);
+
+            return;
+        }
         if (($copia['rol'] ?? null) === 'plan_publicacion') {
             $this->activarPlanPublicacion($pago, $copia);
 
@@ -567,6 +604,23 @@ class PagoService
 
             return;
         }
+    }
+
+    /** Paquete de publicaciones aprobado: la cuenta recibe las publicaciones y se publican las que estaban en espera. */
+    private function activarPaquetePublicacion(Pago $pago, array $copia): void
+    {
+        $id = $copia['paquete_publicacion_id'] ?? null;
+        CompraPaquete::create([
+            'user_id' => $pago->user_id,
+            'paquete_publicacion_id' => $id && PaquetePublicacion::whereKey($id)->exists() ? $id : null,
+            'nombre' => $copia['nombre'] ?? $pago->plan,
+            'cantidad' => max(1, (int) ($copia['cantidad'] ?? 1)),
+            'dias' => max(1, (int) ($copia['dias'] ?? PaquetesPublicacionService::DIAS_PAGA)),
+            'precio' => (int) ($copia['precio'] ?? $pago->monto),
+            'pago_referencia' => $pago->referencia,
+        ]);
+
+        app(PaquetesPublicacionService::class)->publicarEnEspera((int) $pago->user_id);
     }
 
     /**

@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\VerificacionController as AdminVerificacionContro
 use App\Http\Controllers\Api\V1\Admin\CuentaController;
 use App\Http\Controllers\Api\V1\Admin\MembresiaController as AdminMembresiaController;
 use App\Http\Controllers\Api\V1\Admin\PlanPublicacionController as AdminPlanPublicacionController;
+use App\Http\Controllers\Api\V1\Admin\PaquetePublicacionController as AdminPaquetePublicacionController;
+use App\Http\Controllers\Api\V1\PaquetesPublicacionController;
 use App\Http\Controllers\Api\V1\PlanesPublicacionController;
 use App\Http\Controllers\Api\V1\Admin\MovimientoController as AdminMovimientoController;
 use App\Http\Controllers\Api\V1\Admin\ResumenController;
@@ -122,6 +124,11 @@ Route::prefix('v1/admin')->middleware(['web', 'admin.api'])->group(function () {
     Route::put('membresias/planes/{plan}', [AdminMembresiaController::class, 'actualizarPlan']);
     Route::get('membresias/planes-publicacion', [AdminPlanPublicacionController::class, 'index']);
     Route::put('membresias/planes-publicacion/{id}', [AdminPlanPublicacionController::class, 'actualizar'])->whereNumber('id');
+    // Paquetes de publicación (1, 10, 20, 100...): el administrador los crea, edita y borra
+    Route::get('membresias/paquetes-publicacion', [AdminPaquetePublicacionController::class, 'index']);
+    Route::post('membresias/paquetes-publicacion', [AdminPaquetePublicacionController::class, 'crear']);
+    Route::put('membresias/paquetes-publicacion/{id}', [AdminPaquetePublicacionController::class, 'actualizar'])->whereNumber('id');
+    Route::delete('membresias/paquetes-publicacion/{id}', [AdminPaquetePublicacionController::class, 'eliminar'])->whereNumber('id');
     Route::post('membresias/{membresia}/cancelar', [AdminMembresiaController::class, 'cancelar'])->whereNumber('membresia');
     Route::get('membresias/paquetes', [AdminMembresiaController::class, 'paquetes']);
     Route::post('membresias/paquetes', [AdminMembresiaController::class, 'crearPaquete']);
@@ -235,6 +242,9 @@ Route::prefix('v1/inmobiliaria')->middleware('web')->group(function () {
         Route::get('membresia', [InmobiliariaMembresiaController::class, 'show']);
         Route::post('membresia', [InmobiliariaMembresiaController::class, 'contratar']);
         Route::get('planes-publicacion', [PlanesPublicacionController::class, 'planes']);
+        // Paquetes de publicación: ver los paquetes y lo disponible, y comprar
+        Route::get('paquetes-publicacion', [PaquetesPublicacionController::class, 'index']);
+        Route::post('paquetes-publicacion/comprar', [PaquetesPublicacionController::class, 'comprar']);
         Route::post('propiedades/{id}/publicar-normal', [PlanesPublicacionController::class, 'publicarNormal'])->whereNumber('id');
         Route::post('propiedades/{id}/posicionar', [PlanesPublicacionController::class, 'posicionar'])->whereNumber('id');
 
@@ -291,6 +301,9 @@ Route::prefix('v1/vendedor')->middleware('web')->group(function () {
         Route::get('membresia', [VendedorMembresiaController::class, 'show']);
         Route::post('membresia', [VendedorMembresiaController::class, 'contratar']);
         Route::get('planes-publicacion', [PlanesPublicacionController::class, 'planes']);
+        // Paquetes de publicación: ver los paquetes y lo disponible, y comprar
+        Route::get('paquetes-publicacion', [PaquetesPublicacionController::class, 'index']);
+        Route::post('paquetes-publicacion/comprar', [PaquetesPublicacionController::class, 'comprar']);
         Route::post('propiedades/{id}/publicar-normal', [PlanesPublicacionController::class, 'publicarNormal'])->whereNumber('id');
         Route::post('propiedades/{id}/posicionar', [PlanesPublicacionController::class, 'posicionar'])->whereNumber('id');
         Route::post('membresia/paquete/publicaciones', [VendedorMembresiaController::class, 'agregar']);

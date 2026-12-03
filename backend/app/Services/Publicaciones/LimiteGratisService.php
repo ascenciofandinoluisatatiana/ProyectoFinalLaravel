@@ -21,7 +21,7 @@ class LimiteGratisService
 {
     public const CLAVE_NUEVAS = 'publicaciones_gratis_nuevas';
 
-    public const MENSAJE = 'Tu propiedad se guardó como borrador. Para publicarla y posicionarla debes contratar un plan.';
+    public const MENSAJE = 'Tu propiedad se guardó como borrador. Para publicarla compra un paquete de publicaciones.';
 
     /** ¿Puede esta cuenta publicar una propiedad más sin pagar? ($excepto = la que se está publicando). */
     public function puedePublicar(int $userId, ?int $excepto = null): bool

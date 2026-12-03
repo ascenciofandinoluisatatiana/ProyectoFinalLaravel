@@ -49,7 +49,7 @@ class Membresia extends Model
 
     public function propiedad(): BelongsTo
 {
-    return $this->belongsTo(Propiedad::class, 'propiedad_id');
+    return $this->belongsTo(Propiedad::class, 'propiedad_id')->withTrashed();
 }
 
     protected function casts(): array

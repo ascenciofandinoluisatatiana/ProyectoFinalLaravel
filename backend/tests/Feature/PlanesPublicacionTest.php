@@ -228,18 +228,15 @@ class PlanesPublicacionTest extends TestCase
 
     /* ---------------- B4: vencimiento automático ---------------- */
 
-    public function test_al_vencer_la_publicacion_normal_vuelve_a_borrador_en_espera_de_pago(): void
+    public function test_al_vencer_la_publicacion_normal_se_elimina_del_portal(): void
     {
         $id = $this->crear();
         DB::table('propiedades')->where('id', $id)->update(['publicada_hasta' => now()->subHour(), 'posicionada_hasta' => now()->addDays(2)]);
 
         $this->artisan('propiedades:vencer-planes')->assertSuccessful();
 
-        $p = Propiedad::findOrFail($id);
-        $this->assertSame('borrador', $p->estado);
-        $this->assertTrue((bool) $p->en_espera_pago);
-        $this->assertNull($p->publicada_hasta);
-        $this->assertNull($p->posicionada_hasta);
+        $this->assertNull(Propiedad::find($id));                       // eliminada (borrado suave)
+        $this->assertNotNull(Propiedad::withTrashed()->find($id));     // pero queda guardada
         $this->assertNotContains($id, $this->idsPublicos());
     }
 
@@ -256,7 +253,7 @@ class PlanesPublicacionTest extends TestCase
         $this->assertContains($id, $this->idsPublicos());
     }
 
-    public function test_con_oro_plata_o_bronce_vigente_no_vuelve_a_borrador(): void
+    public function test_con_oro_plata_o_bronce_vigente_no_se_elimina(): void
     {
         $id = $this->crear();
         $this->medalla($id);
@@ -266,7 +263,8 @@ class PlanesPublicacionTest extends TestCase
 
         $p = Propiedad::findOrFail($id);
         $this->assertSame('publicada', $p->estado);
-        $this->assertNull($p->publicada_hasta);
+        $this->assertNotNull($p->publicada_hasta);                    // vive hasta que termine la membresía vieja
+        $this->assertTrue(\Illuminate\Support\Carbon::parse($p->publicada_hasta)->isFuture());
     }
 
     public function test_solo_ver_no_cambia_nada(): void

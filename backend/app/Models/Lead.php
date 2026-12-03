@@ -15,7 +15,7 @@ class Lead extends Model
 
     public function propiedad(): BelongsTo
     {
-        return $this->belongsTo(Propiedad::class);
+        return $this->belongsTo(Propiedad::class)->withTrashed();
     }
 
     /** Publicación por la que escribió la persona interesada. */

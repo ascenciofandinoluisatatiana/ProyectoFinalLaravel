@@ -27,7 +27,7 @@ class Pago extends Model
 
     public function propiedad(): BelongsTo
     {
-        return $this->belongsTo(Propiedad::class);
+        return $this->belongsTo(Propiedad::class)->withTrashed();
     }
 
     public function membresia(): BelongsTo

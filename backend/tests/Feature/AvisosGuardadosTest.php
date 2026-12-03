@@ -235,14 +235,14 @@ class AvisosGuardadosTest extends TestCase
         $this->assertSame($antes, Notificacion::count());
     }
 
-    public function test_al_vencer_el_plan_vuelve_a_borrador_y_el_agente_recibe_un_solo_aviso(): void
+    public function test_al_vencer_el_plan_se_elimina_la_propiedad_y_el_agente_recibe_un_solo_aviso(): void
     {
         $casa = $this->propiedad();
         DB::table('propiedades')->where('id', $casa->id)->update(['publicada_hasta' => now()->subHour()]);
 
         $this->artisan('propiedades:vencer-planes')->assertSuccessful();
 
-        $this->assertSame('borrador', $casa->fresh()->estado);
+        $this->assertNull($casa->fresh());   // eliminada (borrado suave)
         $this->assertStringContainsString('La publicación venció', $this->titulos($this->inmo, 'plan'));
         $this->assertStringContainsString('La publicación venció', $this->titulos($this->agente, 'plan'));
         // No se duplica con el aviso de "pasó a borrador"

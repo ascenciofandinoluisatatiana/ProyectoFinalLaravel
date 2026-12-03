@@ -3,9 +3,9 @@
 namespace App\Services\Inmobiliaria;
 
 use App\Models\Lead;
-use App\Models\Membresia;
 use App\Models\Propiedad;
 use App\Models\User;
+use App\Services\Publicaciones\PaquetesPublicacionService;
 use App\Models\Visita;
 use Illuminate\Support\Carbon;
 
@@ -62,8 +62,7 @@ class ResumenService
                 'leads_sin_agente' => $leadsSinAgente,
                 'visitas_proximas' => $visitasProximas,
             ],
-            'membresia' => $this->membresia($inmobiliaria, $ahora),
-            'destacadas' => $this->destacadas($idsPropiedades, $ahora),
+            'publicaciones' => $this->publicaciones($inmobiliaria, $ahora),
             'contactos_7_dias' => $this->contactosUltimosDias($idsPropiedades, $ahora, 7),
             'agentes' => $this->rendimientoAgentes($agentes, $idsPropiedades, $ahora),
             'ultimos_contactos' => $this->ultimosContactos($idsPropiedades),
@@ -71,45 +70,18 @@ class ResumenService
         ];
     }
 
-    /** Membresía vigente (la que vence más tarde) o null. */
-    private function membresia(User $inmobiliaria, Carbon $ahora): ?array
+    /** Paquetes de publicación: lo que tiene en el portal, cuándo vence la próxima y cuánto le queda por publicar. */
+    private function publicaciones(User $inmobiliaria, Carbon $ahora): array
     {
-        $hoy = $ahora->copy()->setTimezone(self::ZONA);
-        $m = Membresia::where('user_id', $inmobiliaria->id)
-            ->whereNull('propiedad_id')               // la de toda la cuenta (si existe)
-            ->where('estado', 'activa')
-            ->whereDate('fecha_fin', '>=', $hoy->toDateString())
-            ->orderByDesc('fecha_fin')
-            ->first();
-
-        if (! $m) {
-            return null;
-        }
+        $servicio = app(PaquetesPublicacionService::class);
+        $enPortal = Propiedad::where('user_id', $inmobiliaria->id)->where('estado', 'publicada');
+        $proxima = (clone $enPortal)->whereNotNull('publicada_hasta')->min('publicada_hasta');
 
         return [
-            'plan' => $m->plan,
-            'nombre_plan' => Membresia::NOMBRES_PLAN[$m->plan] ?? $m->plan,
-            'fecha_inicio' => $m->fecha_inicio->toDateString(),
-            'fecha_fin' => $m->fecha_fin->toDateString(),
-            'dias_restantes' => (int) Carbon::parse($hoy->toDateString())->diffInDays(Carbon::parse($m->fecha_fin->toDateString())),
-        ];
-    }
-
-    /** Cuántas publicaciones tienen membresía vigente hoy y cuál vence primero. */
-    private function destacadas($idsPropiedades, Carbon $ahora): array
-    {
-        $hoy = $ahora->copy()->setTimezone(self::ZONA)->toDateString();
-        $vigentes = Membresia::whereIn('propiedad_id', $idsPropiedades)
-            ->where('estado', 'activa')
-            ->whereDate('fecha_inicio', '<=', $hoy)
-            ->whereDate('fecha_fin', '>=', $hoy)
-            ->get(['propiedad_id', 'fecha_fin']);
-
-        $finPorPropiedad = $vigentes->groupBy('propiedad_id')->map(fn ($g) => $g->max(fn ($m) => $m->fecha_fin->toDateString()));
-
-        return [
-            'total' => $finPorPropiedad->count(),
-            'proximo_vencimiento' => $finPorPropiedad->min(),
+            'en_portal' => $enPortal->count(),
+            'proximo_vencimiento' => $proxima ? Carbon::parse($proxima)->setTimezone(self::ZONA)->toDateString() : null,
+            'gratis_disponibles' => $servicio->gratisDisponibles($inmobiliaria->id),
+            'cupos_disponibles' => $servicio->cuposDisponibles($inmobiliaria->id),
         ];
     }
 

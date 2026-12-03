@@ -225,3 +225,45 @@
 
     window.UMBRAL_EN = (window.UMBRAL_EN || []).concat([{ dict: DICT, conteos: CONTEOS, reglas: reglas }]);
 })();
+
+/* Paquetes de publicación (diciembre 2026): textos nuevos de la pantalla de Membresías */
+(function () {
+    'use strict';
+
+    var DICT = {
+        'Paquetes de publicación': 'Listing packages', 'Publicación gratis': 'Free listing', 'Historial de pagos': 'Payment history',
+        'Nuevo paquete': 'New package', 'Editar paquete': 'Edit package', 'Compras de paquetes': 'Package purchases',
+        'Compras de paquetes anteriores': 'Previous package purchases', 'Publicación gratis para cuentas nuevas': 'Free listing for new accounts',
+        'Quién compró, cuándo y cuántas publicaciones le quedan.': 'Who bought, when and how many listings they have left.',
+        'Cuenta: Todas': 'Account: All', 'Vendedores': 'Sellers', 'Inmobiliarias': 'Agencies', 'Cuenta': 'Account', 'Paquete': 'Package',
+        'Pago': 'Payment', 'Comprado': 'Purchased', 'Publicaciones': 'Listings', 'Propiedades incluidas': 'Properties included',
+        'Días que dura cada propiedad': 'Days each property lasts', 'Precio del paquete (COP)': 'Package price (COP)',
+        'Precio por propiedad': 'Price per property', 'Activo (se muestra para comprar)': 'Active (shown for purchase)',
+        'Visible para vendedores e inmobiliarias': 'Visible to sellers and agencies', 'Oculto: no se puede comprar': 'Hidden: cannot be bought',
+        'Publicación individual': 'Single listing', 'Una sola propiedad': 'A single property', 'Activo': 'Active', 'Inactivo': 'Inactive',
+        'Todavía no hay compras de paquetes': 'There are no package purchases yet', 'Vendedor': 'Seller', 'Inmobiliaria': 'Agency',
+        'Paquetes que compran vendedores e inmobiliarias, la publicación gratis de las cuentas nuevas y el historial de pagos.':
+            'Packages bought by sellers and agencies, the free listing for new accounts and the payment history.',
+        'Lo que pueden comprar vendedores e inmobiliarias: cada paquete trae un número de publicaciones y cada propiedad publicada dura los días del paquete. Al vencer, la propiedad se elimina del portal y se le avisa al dueño. Un paquete inactivo no se muestra para comprar; lo ya comprado no cambia.':
+            'What sellers and agencies can buy: each package includes a number of listings and each published property lasts the days of the package. When it expires, the property is removed from the portal and the owner is notified. An inactive package is not shown for purchase; what was already bought does not change.',
+        'Cuántas propiedades puede publicar gratis cada vendedor o inmobiliaria que se registre desde ahora (1 por defecto). Cada publicación gratis dura 30 días y, al vencer o borrarse la propiedad, no se recupera. Después, las propiedades se guardan como borrador hasta que compren un paquete.':
+            'How many properties each seller or agency that signs up from now on can publish for free (1 by default). Each free listing lasts 30 days and is not restored when the property expires or is deleted. After that, properties are saved as drafts until they buy a package.',
+        'Paquete borrado.': 'Package deleted.', 'Pagos de paquetes de publicación': 'Listing package payments'
+    };
+
+    var CONTEOS = {
+        'propiedad': 'property', 'propiedades': 'properties', 'días cada una': 'days each', 'días': 'days',
+        'usadas': 'used', 'disponibles': 'available', 'compras': 'purchases'
+    };
+
+    function reglas() {
+        return [
+            [/^(\$\s?[\d.]+) por propiedad$/, function (m) { return m[1] + ' per property'; }],
+            [/^(\d+) usadas · (\d+) disponibles$/, function (m) { return m[1] + ' used · ' + m[2] + ' available'; }],
+            [/^Paquete (creado|actualizado): (.+)\.$/, function (m) { return 'Package ' + (m[1] === 'creado' ? 'created' : 'updated') + ': ' + m[2] + '.'; }],
+            [/^Ya existe un paquete con esa cantidad de propiedades\.$/, function () { return 'A package with that number of properties already exists.'; }]
+        ];
+    }
+
+    window.UMBRAL_EN = (window.UMBRAL_EN || []).concat([{ dict: DICT, conteos: CONTEOS, reglas: reglas }]);
+})();

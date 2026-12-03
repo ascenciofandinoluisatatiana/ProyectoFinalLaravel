@@ -2,7 +2,7 @@
    La mitad derecha del banner deja de estar vacía:
    - Una puerta en arco (el "umbral" de la marca) que muestra la MISMA casa de día y de noche, cambiando despacio
      (empieza con la luz que corresponde a la hora de Colombia).
-   - Una tarjeta de cristal con un inmueble destacado REAL del portal (premium primero), que rota sola y abre su detalle.
+   - Una tarjeta de cristal con un inmueble REAL del portal (verificados primero), que rota sola y abre su detalle.
    - Dos datos de confianza calculados con los inmuebles cargados (verificados y ciudades).
    Todo se inyecta desde aquí: dashboard.html solo necesita cargar este archivo y hero-visual.css.
    Se carga después de rutas.js y antes de hero.js. */
@@ -58,8 +58,7 @@
   /* ---------- inmueble destacado (real) ---------- */
   var lista = [], idx = 0, timer = null, pausa = false;
   function pool() {
-    var pr = P.filter(function (p) { return p.prem; });
-    if (!pr.length) pr = P.filter(function (p) { return p.ver; });
+    var pr = P.filter(function (p) { return p.ver; });
     if (!pr.length) pr = P.slice();
     return pr.slice(0, 8);
   }

@@ -16,11 +16,11 @@
             contactos: 'Contactos nuevos', visitas: 'Visitas programadas', vende: 'Se vende',
             venta: 'En venta', arriendo: 'En arriendo', sinAgente: 'Sin agente', total: 'Contactos en total',
             aProp: 'Mis propiedades', aEquipo: 'Mi equipo', aContactos: 'Contactos', aVisitas: 'Visitas',
-            cVisita: 'Próxima visita', cContacto: 'Último contacto', cAgente: 'Agente con más contactos', cDest: 'Publicaciones destacadas',
+            cVisita: 'Próxima visita', cContacto: 'Último contacto', cAgente: 'Agente con más contactos', cDest: 'Paquetes de publicación',
             sinVisita: 'No hay visitas programadas', verVisitas: 'Ver visitas →', sinContacto: 'Todavía no has recibido contactos', verContactos: 'Ver contactos →',
             sinMensaje: 'Sin mensaje', sinAgentes: 'Aún no tienes agentes en tu equipo', agregar: 'Agregar agente →', verEquipo: 'Ver el equipo →',
-            props: 'propiedades', conts: 'contactos', visitasN: 'visitas', destN: 'destacadas', ninguna: 'Ninguna destacada',
-            vence: 'La próxima vence el ', destacar: 'Destaca tus propiedades para que salgan primero.', irProp: 'Ir a propiedades →'
+            props: 'propiedades', conts: 'contactos', visitasN: 'visitas', destN: 'en el portal', ninguna: 'Sin propiedades en el portal',
+            vence: 'La próxima se elimina el ', destacar: 'Compra un paquete para publicar tus propiedades.', irProp: 'Ver paquetes →'
         },
         en: {
             dia: 'Good morning', tarde: 'Good afternoon', noche: 'Good evening',
@@ -29,11 +29,11 @@
             contactos: 'New contacts', visitas: 'Scheduled visits', vende: 'For sale',
             venta: 'For sale', arriendo: 'For rent', sinAgente: 'No agent', total: 'Total contacts',
             aProp: 'My properties', aEquipo: 'My team', aContactos: 'Contacts', aVisitas: 'Visits',
-            cVisita: 'Next visit', cContacto: 'Latest contact', cAgente: 'Agent with most contacts', cDest: 'Featured listings',
+            cVisita: 'Next visit', cContacto: 'Latest contact', cAgente: 'Agent with most contacts', cDest: 'Listing packages',
             sinVisita: 'No scheduled visits', verVisitas: 'View visits →', sinContacto: 'You have not received any contacts yet', verContactos: 'View contacts →',
             sinMensaje: 'No message', sinAgentes: 'You have no agents on your team yet', agregar: 'Add agent →', verEquipo: 'View the team →',
-            props: 'properties', conts: 'contacts', visitasN: 'visits', destN: 'featured', ninguna: 'No featured listings',
-            vence: 'The next one expires on ', destacar: 'Feature your properties so they show first.', irProp: 'Go to properties →'
+            props: 'properties', conts: 'contacts', visitasN: 'visits', destN: 'on the portal', ninguna: 'No listings on the portal',
+            vence: 'The next one is removed on ', destacar: 'Buy a package to list your properties.', irProp: 'See packages →'
         }
     }[idioma];
 
@@ -152,7 +152,7 @@
         var contacto = (datos.ultimos_contactos || [])[0];
         var agentes = (datos.agentes || []).slice().sort(function (a, b) { return (b.contactos - a.contactos) || (b.propiedades - a.propiedades); });
         var agente = agentes[0];
-        var d = datos.destacadas || { total: 0 };
+        var d = datos.publicaciones || { en_portal: 0 };
         var h = '';
 
         h += visita
@@ -170,9 +170,9 @@
                 Number(agente.propiedades) + ' ' + T.props + ' · ' + Number(agente.contactos) + ' ' + T.conts + ' · ' + Number(agente.visitas) + ' ' + T.visitasN, '/inmobiliaria/agentes.html', T.verEquipo)
             : tarjeta(2, 'fa-user-tie', T.cAgente, I.esc(T.sinAgentes), '', '', '/inmobiliaria/agentes.html', T.agregar);
 
-        h += d.total
-            ? tarjeta(3, 'fa-star', T.cDest, Number(d.total) + ' ' + I.esc(T.destN), I.esc(T.vence + I.fechaLarga(d.proximo_vencimiento)), '', '/inmobiliaria/propiedades.html', T.irProp)
-            : tarjeta(3, 'fa-star', T.cDest, I.esc(T.ninguna), I.esc(T.destacar), '', '/inmobiliaria/propiedades.html', T.irProp);
+        h += d.en_portal
+            ? tarjeta(3, 'fa-layer-group', T.cDest, Number(d.en_portal) + ' ' + I.esc(T.destN), d.proximo_vencimiento ? I.esc(T.vence + I.fechaLarga(d.proximo_vencimiento)) : '', '', '/inmobiliaria/membresia.html#paquetes', T.irProp)
+            : tarjeta(3, 'fa-layer-group', T.cDest, I.esc(T.ninguna), I.esc(T.destacar), '', '/inmobiliaria/membresia.html#paquetes', T.irProp);
 
         $('ib-grid').innerHTML = h;
     }

@@ -389,3 +389,69 @@ function reglas(h) {
 
     window.UMBRAL_EN = (window.UMBRAL_EN || []).concat([{ dict: DICT, conteos: CONTEOS, reglas: reglas }]);
 })();
+
+/* Paquetes de publicación (diciembre 2026): textos nuevos de los paneles de vendedor e inmobiliaria */
+(function () {
+    'use strict';
+
+    var DICT = {
+        'Paquetes de publicación': 'Listing packages', 'Paquetes': 'Packages', 'Cargando paquetes…': 'Loading packages…',
+        'Compra publicaciones para tus propiedades. Cada propiedad publicada dura los días del paquete y al vencer se elimina del portal.':
+            'Buy listings for your properties. Each published property lasts the days of the package and is removed from the portal when it expires.',
+        'Mis propiedades': 'My properties', 'Comprar paquete': 'Buy package', 'Comprar y vencimientos': 'Buy and expirations',
+        'Tus propiedades en el portal': 'Your properties on the portal', 'Tus compras': 'Your purchases',
+        'Se elimina el': 'Removed on', 'Quedan': 'Left', 'Usadas': 'Used', 'Comprado': 'Purchased', 'Paquete': 'Package',
+        'Gratis': 'Free', 'Pausada': 'Paused', 'Hoy': 'Today', 'Publicación individual': 'Single listing', 'Una sola propiedad': 'A single property',
+        'Todavía no tienes propiedades publicadas.': 'You have no published properties yet.',
+        'Por ahora no hay paquetes disponibles.': 'No packages are available right now.',
+        'Paquete de publicaciones': 'Listing package', 'Vencimientos': 'Expirations',
+        'Publica y haz seguimiento a cada comprador interesado.': 'Publish and follow up with every interested buyer.',
+        '1 publicación gratis de 30 días; después, paquetes de 1, 10, 20 o 100 propiedades.': '1 free 30-day listing; then packages of 1, 10, 20 or 100 properties.',
+        'Todas tus notificaciones guardadas: contactos, visitas y vencimientos de publicaciones, leídas y sin leer.':
+            'All your saved notifications: contacts, visits and listing expirations, read and unread.',
+        'Tu propiedad se guardó como borrador. Para publicarla compra un paquete de publicaciones.':
+            'Your property was saved as a draft. To publish it, buy a listing package.',
+        'Pago simulado (modo pruebas): el paquete se activa al instante. Si tienes propiedades en espera de pago, se publican solas al comprar.':
+            'Simulated payment (test mode): the package is activated instantly. Properties waiting for payment are published automatically when you buy.',
+        'Paquetes de publicación (1, 10, 20, 100...)': 'Listing packages (1, 10, 20, 100...)',
+        'publicación gratis': 'free listing', 'publicaciones gratis': 'free listings',
+        'publicación de paquete disponible': 'package listing available', 'publicaciones de paquete disponibles': 'package listings available',
+        'propiedad en el portal': 'property on the portal', 'propiedades en el portal': 'properties on the portal'
+    };
+
+    var CONTEOS = {
+        'propiedad': 'property', 'propiedades': 'properties', 'propiedad en el portal': 'property on the portal', 'propiedades en el portal': 'properties on the portal',
+        'en el portal': 'on the portal', 'publicación gratis': 'free listing', 'publicaciones gratis': 'free listings',
+        'publicación de paquete disponible': 'package listing available', 'publicaciones de paquete disponibles': 'package listings available',
+        'publicación disponible': 'listing available', 'publicaciones disponibles': 'listings available',
+        'días': 'days', 'día': 'day', 'días publicada cada una': 'days listed each', 'días cada propiedad': 'days per property', 'días cada una': 'days each'
+    };
+
+    function reglas(h) {
+        var fecha = h.fecha;
+        return [
+            [/^La publicación gratis de tu cuenta dura (\d+) días y no se recupera al vencer\. Para publicar más, compra un paquete: cada propiedad que publiques gasta una publicación y queda en el portal los días del paquete\. Al vencer, la propiedad se elimina del portal y te avisamos\.$/,
+                function (m) { return 'Your account\'s free listing lasts ' + m[1] + ' days and is not restored when it expires. To publish more, buy a package: each property you publish uses one listing and stays on the portal for the days of the package. When it expires, the property is removed from the portal and we let you know.'; }],
+            [/^El pago se hace en (.+?) con tarjeta, PSE o Nequi; el paquete se activa cuando el pago queda aprobado\. Si tienes propiedades en espera de pago, se publican solas al comprar\.$/,
+                function (m) { return 'Payment is made at ' + m[1] + ' by card, PSE or Nequi; the package is activated once the payment is approved. Properties waiting for payment are published automatically when you buy.'; }],
+            [/^se elimina el (.+) \((\d+) días?\)$/, function (m) { return 'removed on ' + fecha(m[1]) + ' (' + m[2] + (m[2] === '1' ? ' day' : ' days') + ')'; }],
+            [/^Se elimina del portal el (.+)$/, function (m) { return 'Removed from the portal on ' + fecha(m[1]); }],
+            [/^(\d+) por propiedad$/, function (m) { return m[1] + ' per property'; }],
+            [/^(\$\s?[\d.]+) por propiedad$/, function (m) { return m[1] + ' per property'; }],
+            [/^(\d+) de (\d+)$/, function (m) { return m[1] + ' of ' + m[2]; }],
+            [/^Puedes publicar (\d+) inmuebles? más\. Si no te quedan publicaciones, el inmueble queda en espera de pago hasta que compres un paquete\.$/,
+                function (m) { return 'You can publish ' + m[1] + ' more ' + (m[1] === '1' ? 'property' : 'properties') + '. If you have no listings left, the property waits for payment until you buy a package.'; }],
+            [/^Si no te quedan publicaciones, el inmueble queda en espera de pago hasta que compres un paquete\.$/,
+                function () { return 'If you have no listings left, the property waits for payment until you buy a package.'; }],
+            [/^La próxima se elimina del portal el (.+?)\. (Para publicar más, compra un paquete en|Detalle en)?$/,
+                function (m) { return 'The next one is removed from the portal on ' + fecha(m[1]) + '. ' + (m[2] ? (m[2] === 'Detalle en' ? 'Details in' : 'To publish more, buy a package in') : ''); }],
+            [/^Detalle en$/, function () { return 'Details in'; }],
+            [/^Para publicar más, compra un paquete en$/, function () { return 'To publish more, buy a package in'; }],
+            [/^Paquete comprado \(pago simulado\): ya puedes publicar (\d+) propiedad(?:es)?, cada una por (\d+) días\.$/,
+                function (m) { return 'Package bought (simulated payment): you can now publish ' + m[1] + (m[1] === '1' ? ' property' : ' properties') + ', each for ' + m[2] + ' days.'; }],
+            [/^Te llevamos a (.+) para hacer el pago\.$/, function (m) { return 'Taking you to ' + m[1] + ' to pay.'; }]
+        ];
+    }
+
+    window.UMBRAL_EN = (window.UMBRAL_EN || []).concat([{ dict: DICT, conteos: CONTEOS, reglas: reglas }]);
+})();

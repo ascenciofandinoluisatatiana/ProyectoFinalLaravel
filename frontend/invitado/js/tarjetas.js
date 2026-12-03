@@ -1,12 +1,11 @@
     /* ============ render ============ */
-    function card(p, i, rank) {
+    function card(p, i) {
       const s = SELLERS[p.seller], rent = p.op === 'arriendo', fav = favs.includes(p.id);
-      return `<article class="pcard${p.prem ? ' is-prem' : ''}${p.pos && !p.prem ? ' is-pos' : ''}${rank ? ' has-rank' : ''}" style="--i:${i || 0}">
+      return `<article class="pcard" style="--i:${i || 0}">
     <div class="pimg" style="${imgStyle(p)}" data-open="${p.id}">${icon(p)}
       <div class="badges"><span class="b ${rent ? 'b-rent' : 'b-sale'}">${t(rent ? 'rental' : 'sale')}</span>
-      ${p.ver ? `<span class="b b-ver"><i class="fa-solid fa-circle-check"></i>${t('verified')}</span>` : ''}
-      ${p.prem ? `<span class="b b-prem"><i class="fa-solid fa-star"></i>${t('premium')}</span>` : ''}${p.pos && !p.prem ? `<span class="b b-pos"><i class="fa-solid fa-arrow-up"></i>${t('positioned')}</span>` : ''}</div>
-      ${rank ? `<span class="rank ${tierCls(p)}">#${rank}</span><span class="tier-chip ${tierCls(p)}">${t('tier_' + (p.tier || 'bronce'))}</span>` : ''}<button class="fav ${fav ? 'on' : ''}" data-fav="${p.id}"><i class="${fav ? 'fa-solid' : 'fa-regular'} fa-heart"></i></button>
+      ${p.ver ? `<span class="b b-ver"><i class="fa-solid fa-circle-check"></i>${t('verified')}</span>` : ''}</div>
+      <button class="fav ${fav ? 'on' : ''}" data-fav="${p.id}"><i class="${fav ? 'fa-solid' : 'fa-regular'} fa-heart"></i></button>
     </div>
     <div class="pbody">
       <div class="price">${cop(p.price)}${rent ? `<small> ${t('per_month')}</small>` : ''}</div>
@@ -25,79 +24,17 @@
       </div>
     </div></article>`;
     }
-    /* ============ PREMIUM v2: top 10 en carrusel y "ver más" ============ */
-    const TIER_N = { oro: 3, plata: 2, bronce: 1 };
-    /* ROTACION PREMIUM: cada lunes (hora Colombia) los premium de un mismo nivel avanzan de puesto */
-    function semanaNum() { return Math.floor((Math.floor((Date.now() - 5 * 3600000) / 86400000) + 3) / 7) }
-    function premRotar(r) {
-      const sem = semanaNum(), out = [];
-      [3, 2, 1].forEach(n => {
-        const g = r.filter(p => p.prem && tierN(p) === n).sort((a, b) => a.id - b.id);
-        if (!g.length) return;
-        const k = sem % g.length;
-        out.push(...g.slice(k), ...g.slice(0, k));
-      });
-      return out.concat(r.filter(p => !p.prem));
-    }
-    function tierN(p) { return TIER_N[p.tier] || (p.prem ? 1 : 0) }
-    function tierCls(p) { return 't-' + (p.tier || (p.prem ? 'bronce' : 'none')) }
     function ubic(p) {
       const n = x => String(x || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
       return p.barrio + ' · ' + p.city + (p.dept && n(p.dept) !== n(p.city) ? ', ' + p.dept : '')
     }
     function filtersActive() { return !!(S.q || S.type || S.dept || S.city || S.barrio || S.max || S.beds || S.seller !== null || S.favOnly) }
     function skeletonHTML() { return Array.from({ length: 8 }, () => `<article class="pcard sk"><div class="pimg sk-b"></div><div class="pbody"><span class="sk-l w60"></span><span class="sk-l w90"></span><span class="sk-l w40"></span><div class="pactions"><span class="sk-b sk-btn"></span><span class="sk-b sk-btn"></span></div></div></article>`).join('') }
-    function premNavUpdate() {
-      const tr = $('.prem-track'); if (!tr) return;
-      const max = tr.scrollWidth - tr.clientWidth, x = tr.scrollLeft;
-      const pv = $('[data-prem="-1"]'), nx = $('[data-prem="1"]');
-      if (pv) pv.disabled = x <= 4; if (nx) nx.disabled = x >= max - 4;
-      const bar = $('.prem-bar span');
-      if (bar) {
-        const w = tr.scrollWidth ? Math.min(1, tr.clientWidth / tr.scrollWidth) : 1;
-        bar.style.width = (w * 100) + '%'; bar.style.left = (max > 0 ? (x / max) * (100 - w * 100) : 0) + '%'
-      }
-    }
-    document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('prem-track')) premNavUpdate() }, true);
-    window.addEventListener('resize', premNavUpdate);
+    // Carrusel viejo de la zona premium: ya no existe (se deja para quien todavía la llame)
+    function premNavUpdate() {}
     function cardsHTML(r) {
       if (typeof LOADING !== 'undefined' && LOADING) return skeletonHTML();
-
-      const prem = S.view === 'cards' ? r.filter(p => p.prem) : [];
-      if (!prem.length || filtersActive()) {
-        return r.map((p, i) => card(p, i)).join('');
-      }
-
-      const rest = r.filter(p => !p.prem);
-
-      let h = `<section class="prem-wrap" aria-label="${t('prem_title')}">
-        <div class="prem-orb o1"></div><div class="prem-orb o2"></div>
-        <header class="prem-head">
-          <div class="prem-crown"><i class="fa-solid fa-crown"></i></div>
-          <div><h3>${t('prem_title')}</h3><p>${t('prem_sub')}</p></div>
-          <span class="prem-count"><i class="fa-solid fa-gem"></i>${prem.length}</span>
-        </header>
-        <div class="prem-track" tabindex="0">${prem.map((p, i) => card(p, i, i + 1)).join('')}</div>
-      </section>`;
-
-      setTimeout(premNavUpdate, 30);
-
-      if (!rest.length) return h;
-
-      if (!S.showAll) {
-        return h + `<div class="more-bar">
-          <span>${t('more_hint')}</span>
-          <div class="more-btns">
-            <button class="btn-more" data-showall="1">
-              <i class="fa-solid fa-chevron-down"></i>${t('see_more')} · ${rest.length}
-            </button>
-          </div>
-        </div>`;
-      }
-
-      return h + `<div class="rest-head"><span>${t('more_title')}</span></div>
-        <p class="rest-sub">${t('more_sub')}</p>
-        <div class="rest-grid${S._anim ? ' anim' : ''}">${rest.map((p, i) => card(p, i)).join('')}</div>`;
+      return r.map((p, i) => card(p, i)).join('');
     }
 
     function render() {

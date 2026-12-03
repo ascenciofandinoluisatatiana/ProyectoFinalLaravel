@@ -48,7 +48,7 @@
         traductorListo = new Promise(function (listo) {
             window.UMBRAL_EN_AVISAR = listo;
             setTimeout(listo, 3000);
-            ['/inmobiliaria/js/idioma-en.js', '/panel-admin/js/idioma-en.js', '/assets/traductor-en.js'].reduce(function (antes, src) {
+            ['/inmobiliaria/js/idioma-en.js?v=3', '/panel-admin/js/idioma-en.js?v=3', '/assets/traductor-en.js'].reduce(function (antes, src) {
                 return antes.then(function () {
                     return new Promise(function (sig) { var s = document.createElement('script'); s.src = src; s.onload = s.onerror = sig; document.head.appendChild(s); });
                 });

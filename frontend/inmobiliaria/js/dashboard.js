@@ -7,22 +7,16 @@
 
     function $(id) { return document.getElementById(id); }
 
+    // Paquetes de publicación: cuánto le queda por publicar y cuándo vence la próxima propiedad
     function pintarMembresia() {
-        var d = datos.destacadas || { total: 0 };
-        var m = datos.membresia;
-        var texto;
-        if (d.total) {
-            texto = '<b>' + d.total + (d.total === 1 ? ' publicación destacada' : ' publicaciones destacadas') + '</b>' +
-                '<small>Aparecen primero en el portal. La próxima vence el ' + I.esc(I.fechaLarga(d.proximo_vencimiento)) + '.</small>';
-        } else if (m) {
-            texto = '<b>Membresía ' + I.esc(m.nombre_plan.toLowerCase()) + ' de la cuenta activa</b>' +
-                '<small>Vence el ' + I.esc(I.fechaLarga(m.fecha_fin)) + '. Desde ahora la membresía se compra por publicación en Propiedades.</small>';
-        } else {
-            texto = '<b>Ninguna publicación destacada</b><small>Tus propiedades se ven en el portal, pero después de las destacadas. ' +
-                'Destácalas desde <a href="/inmobiliaria/propiedades.html">Propiedades</a>.</small>';
-        }
-        $('d-membresia').innerHTML = '<div class="v-membresia-info"><i class="fa-solid ' +
-            (d.total || m ? 'fa-star' : 'fa-credit-card') + '"></i><div>' + texto + '</div></div>';
+        var p = datos.publicaciones || { en_portal: 0, gratis_disponibles: 0, cupos_disponibles: 0 };
+        var quedan = Number(p.gratis_disponibles) + Number(p.cupos_disponibles);
+        var texto = '<b>' + quedan + (quedan === 1 ? ' publicación disponible' : ' publicaciones disponibles') +
+            ' · ' + Number(p.en_portal) + (Number(p.en_portal) === 1 ? ' propiedad en el portal' : ' propiedades en el portal') + '</b>' +
+            '<small>' + (p.proximo_vencimiento ? 'La próxima se elimina del portal el ' + I.esc(I.fechaLarga(p.proximo_vencimiento)) + '. ' : '') +
+            (quedan ? 'Detalle en ' : 'Para publicar más, compra un paquete en ') +
+            '<a href="/inmobiliaria/membresia.html#paquetes">Paquetes de publicación</a>.</small>';
+        $('d-membresia').innerHTML = '<div class="v-membresia-info"><i class="fa-solid fa-layer-group"></i><div>' + texto + '</div></div>';
     }
 
     function pintarKpis() {

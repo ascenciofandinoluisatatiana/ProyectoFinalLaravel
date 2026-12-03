@@ -262,7 +262,7 @@ Agendar visita
 La tarjeta y el detalle de una propiedad
 - "Ver detalles" muestra fotos, precio (en arriendo es por mes), descripción, habitaciones, baños, parqueaderos, área, estrato, ubicación y los datos del vendedor o inmobiliaria con su teléfono y correo.
 - Etiqueta "Nuevo": publicada hace 14 días o menos. "Verificada": propiedad con verificación de UMBRAL. "Documento verificado": el vendedor verificó su identidad.
-- Premium: propiedades destacadas con membresía, que aparecen primero, separadas en niveles Oro, Plata y Bronce (Oro es el de mayor visibilidad). Dentro de cada nivel el orden rota cada semana.
+- Todas las propiedades se muestran igual: no hay niveles pagados, zonas premium ni posicionamiento. Por defecto se ordenan de la más reciente a la más antigua.
 
 Contactar al vendedor
 - Desde "Ver detalles" se puede llamar, escribir al correo o usar el formulario de contacto (nombre, teléfono o correo, mensaje y aceptar el tratamiento de datos). El mensaje queda registrado y el vendedor o la inmobiliaria lo ve en su panel. No se garantiza un tiempo de respuesta.
@@ -275,7 +275,7 @@ Comprar, arrendar y pagos
 
 Vender o arrendar mi propiedad
 - El botón "Vende o arrienda" del menú lleva a crear una cuenta como vendedor particular, inmobiliaria o agente. Al registrarse se sube un documento de identidad (cédula para personas, RUT para inmobiliarias) que se verifica antes de publicar.
-- Las publicaciones pueden destacarse con membresías o paquetes (niveles Oro, Plata y Bronce). Los precios y condiciones se ven al iniciar sesión en la sección de membresías; no los inventes.
+- Cada cuenta (vendedor o inmobiliaria) trae 1 publicación gratis que dura 30 días y no se recupera al vencer. Para publicar más se compran paquetes de publicación (de 1, 10, 20 o 100 propiedades); cada propiedad publicada con un paquete dura 60 días. Al vencer, la propiedad se retira del portal y se le avisa al dueño. Los precios los define el administrador y se ven al iniciar sesión, en la sección "Paquetes de publicación"; no los inventes.
 
 Cuenta
 - "Iniciar sesión" está arriba a la derecha. Si olvidaste la contraseña, usa la opción de recuperar clave en la pantalla de inicio de sesión. "Salir" cierra el perfil de invitado.

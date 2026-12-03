@@ -1,5 +1,6 @@
-/* Umbral: propiedades destacadas por nivel (Oro, Plata y Bronce).
-   10 por nivel en 2 filas de 5. El paso al siguiente nivel lo marca la línea de progreso.
+/* Umbral: propiedades del inicio en dos grupos (las más recientes y las verificadas).
+   10 por grupo en 2 filas de 5. El paso al siguiente grupo lo marca la línea de progreso.
+   Ya no hay niveles pagados (Oro, Plata, Bronce ni posicionamiento).
    Cada tarjeta con varias fotos funciona como un pequeño carrusel. */
 (function () {
     'use strict';
@@ -22,10 +23,8 @@
     var POR_NIVEL = 10;      // máximo de propiedades por nivel
     var MAX_FOTOS = 5;       // máximo de fotos por tarjeta
     var NIVELES = [
-        { clave: 'oro',    nombre: 'Oro',    etiqueta: 'Oro',    sub: 'Máxima visibilidad en Umbral' },
-        { clave: 'plata',  nombre: 'Plata',  etiqueta: 'Plata',  sub: 'Alta visibilidad en Umbral' },
-        { clave: 'bronce', nombre: 'Bronce', etiqueta: 'Bronce', sub: 'Publicaciones destacadas en Umbral' },
-        { clave: 'posicion', nombre: 'Posicionadas', etiqueta: 'Posicionada', sub: 'Publicaciones posicionadas en Umbral' }
+        { clave: 'recientes',   nombre: 'recientes',   etiqueta: 'Reciente',   sub: 'Las últimas publicaciones en Umbral', azar: false },
+        { clave: 'verificadas', nombre: 'verificadas', etiqueta: 'Verificada', sub: 'Propiedades revisadas por el equipo de Umbral', azar: true }
     ];
 
     var ICONO = {
@@ -79,9 +78,7 @@
     }
 
     function pertenece(p, nivel) {
-        if (nivel.clave === 'posicion') return p.pos === true && !p.tier;   // normales con posicionamiento
-        if (String(p.tier || '').toLowerCase() !== nivel.clave) return false;
-        return nivel.clave === 'bronce' || p.prem === true;   // Oro y Plata solo con membresía activa
+        return nivel.clave === 'verificadas' ? p.ver === true : true;   // la API ya las manda de la más nueva a la más vieja
     }
 
     function dato(icono, texto, titulo, extra) {
@@ -244,7 +241,7 @@
         raiz.classList.add('dest-in');
     }
 
-    // Orden al azar: en cada visita se muestran otras 10 del mismo nivel
+    // Orden al azar (verificadas): en cada visita se muestran otras 10
     function mezclar(a) {
         a = a.slice();
         for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[k]; a[k] = t; }
@@ -264,21 +261,13 @@
             var json = await respuesta.json();
             var lista = Array.isArray(json.data) ? json.data : [];
 
-            // El servidor entrega primero las de membresía (Oro, Plata, Bronce) y luego las posicionadas: se piden páginas mientras la última sea de uno de esos grupos
-            var paginas = (json.meta && json.meta.last_page) || 1;
-            for (var n = 2; n <= paginas && lista.length && (lista[lista.length - 1].tier || lista[lista.length - 1].pos); n++) {
-                var r = await pedir(n);
-                if (!r.ok) break;
-                var j = await r.json();
-                lista = lista.concat(Array.isArray(j.data) ? j.data : []);
-            }
-
             grupos = NIVELES.map(function (nivel) {
-                return { nivel: nivel, props: mezclar(lista.filter(function (p) { return pertenece(p, nivel); })).slice(0, POR_NIVEL), el: null };
+                var props = lista.filter(function (p) { return pertenece(p, nivel); });
+                return { nivel: nivel, props: (nivel.azar ? mezclar(props) : props).slice(0, POR_NIVEL), el: null };
             }).filter(function (g) { return g.props.length; });
 
             if (!grupos.length) {
-                vista.innerHTML = '<p class="dest-aviso">En este momento no hay propiedades destacadas publicadas. Aquí aparecerán automáticamente cuando estén disponibles.</p>';
+                vista.innerHTML = '<p class="dest-aviso">En este momento no hay propiedades publicadas. Aquí aparecerán automáticamente cuando estén disponibles.</p>';
                 sinFlechas();
                 if (indicador) indicador.textContent = 'Sin propiedades';
                 return;

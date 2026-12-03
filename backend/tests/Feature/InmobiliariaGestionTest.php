@@ -179,6 +179,7 @@ class InmobiliariaGestionTest extends TestCase
             'name' => 'Laura Castillo', 'email' => 'laura@umbral.test', 'telefono' => '3001112233',
             'tipo_documento' => 'CC', 'numero_documento' => '1100220033',
             'password' => 'Clave12345', 'password_confirmation' => 'Clave12345',
+            'correo_respaldo' => 'laura.respaldo@umbral.test',
         ])->assertCreated();
         $agente = User::find($r->json('data.id'));
         $this->assertSame($this->inmo->id, $agente->inmobiliaria_id);

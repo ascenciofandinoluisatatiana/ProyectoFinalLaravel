@@ -242,7 +242,8 @@ class AvisosGuardadosTest extends TestCase
 
         $this->artisan('propiedades:vencer-planes')->assertSuccessful();
 
-        $this->assertNull($casa->fresh());   // eliminada (borrado suave)
+        $this->assertNull(Propiedad::find($casa->id));                 // eliminada del portal
+        $this->assertSoftDeleted('propiedades', ['id' => $casa->id]);  // pero queda guardada
         $this->assertStringContainsString('La publicación venció', $this->titulos($this->inmo, 'plan'));
         $this->assertStringContainsString('La publicación venció', $this->titulos($this->agente, 'plan'));
         // No se duplica con el aviso de "pasó a borrador"

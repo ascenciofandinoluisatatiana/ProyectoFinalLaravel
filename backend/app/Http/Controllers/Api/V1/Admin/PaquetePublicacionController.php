@@ -26,7 +26,11 @@ class PaquetePublicacionController extends Controller
     public function crear(Request $request): JsonResponse
     {
         $datos = $this->validar($request);
-        $paquete = PaquetePublicacion::create($datos + ['activo' => $datos['activo'] ?? true, 'orden' => $datos['orden'] ?? 0]);
+        // Sin orden: el nuevo queda al final de la lista
+        $paquete = PaquetePublicacion::create($datos + [
+            'activo' => $datos['activo'] ?? true,
+            'orden' => $datos['orden'] ?? ((int) PaquetePublicacion::max('orden') + 1),
+        ]);
         Movimiento::registrar($request->user(), 'paquete_publicacion', 'Paquete creado: ' . $this->texto($paquete));
 
         return response()->json(['mensaje' => 'Paquete creado: ' . $paquete->nombre . '.', 'paquetes' => $this->lista()], 201);

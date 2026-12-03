@@ -165,7 +165,8 @@ class MovimientosYPlanesTest extends TestCase
 
     public function test_reanudar_con_plan_vigente_no_pide_pagar_otra_vez(): void
     {
-        $this->propiedad($this->inmo);   // ocupa la única publicación gratis
+        $this->propiedad($this->inmo, ['es_gratis' => true]);   // ocupa la única publicación gratis
+        $this->inmo->increment('gratis_usadas');
         $conPlan = $this->propiedad($this->inmo, ['estado' => 'pausada', 'publicada_hasta' => now()->addDays(5)]);
 
         $this->actingAs($this->inmo)->patchJson("/api/v1/inmobiliaria/propiedades/{$conPlan->id}/estado", ['estado' => 'publicada'])
@@ -174,7 +175,8 @@ class MovimientosYPlanesTest extends TestCase
 
     public function test_reanudar_sin_plan_y_sin_publicaciones_gratis_queda_en_espera_de_pago(): void
     {
-        $this->propiedad($this->inmo);   // ocupa la única publicación gratis
+        $this->propiedad($this->inmo, ['es_gratis' => true]);   // ocupa la única publicación gratis
+        $this->inmo->increment('gratis_usadas');
         $sinPlan = $this->propiedad($this->inmo, ['estado' => 'pausada']);
 
         $this->actingAs($this->inmo)->patchJson("/api/v1/inmobiliaria/propiedades/{$sinPlan->id}/estado", ['estado' => 'publicada'])
@@ -183,7 +185,8 @@ class MovimientosYPlanesTest extends TestCase
 
     public function test_un_plan_ya_vencido_no_cuenta_como_vigente(): void
     {
-        $this->propiedad($this->inmo);
+        $this->propiedad($this->inmo, ['es_gratis' => true]);   // ocupa la única publicación gratis
+        $this->inmo->increment('gratis_usadas');
         $vencida = $this->propiedad($this->inmo, ['estado' => 'pausada', 'publicada_hasta' => now()->subDay()]);
 
         $this->actingAs($this->inmo)->patchJson("/api/v1/inmobiliaria/propiedades/{$vencida->id}/estado", ['estado' => 'publicada'])

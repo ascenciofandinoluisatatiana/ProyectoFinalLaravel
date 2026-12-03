@@ -201,7 +201,7 @@ class PagoService
             'referencia' => $this->nuevaReferencia('PAQ'),
             'concepto' => 'membresia',
             'user_id' => $usuario->id,
-            'plan' => $paquete->nombre,
+            'plan' => $paquete->cantidad === 1 ? 'Individual' : 'Paquete ' . $paquete->cantidad,   // pagos.plan es de 15 letras: el nombre completo va en oferta_datos
             'oferta_datos' => json_encode([
                 'rol' => 'paquete_publicacion',
                 'paquete_publicacion_id' => $paquete->id,

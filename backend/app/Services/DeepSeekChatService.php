@@ -262,7 +262,7 @@ Agendar visita
 La tarjeta y el detalle de una propiedad
 - "Ver detalles" muestra fotos, precio (en arriendo es por mes), descripción, habitaciones, baños, parqueaderos, área, estrato, ubicación y los datos del vendedor o inmobiliaria con su teléfono y correo.
 - Etiqueta "Nuevo": publicada hace 14 días o menos. "Verificada": propiedad con verificación de UMBRAL. "Documento verificado": el vendedor verificó su identidad.
-- Todas las propiedades se muestran igual: no hay niveles pagados, zonas premium ni posicionamiento. Por defecto se ordenan de la más reciente a la más antigua.
+- Orden de los resultados (también al buscar o filtrar): primero las propiedades publicadas con un paquete pagado y al final las que usan la publicación gratis; dentro de cada grupo, la más reciente primero. Si el visitante ordena por precio, se respeta ese orden. Ya no existen niveles Oro, Plata ni Bronce.
 
 Contactar al vendedor
 - Desde "Ver detalles" se puede llamar, escribir al correo o usar el formulario de contacto (nombre, teléfono o correo, mensaje y aceptar el tratamiento de datos). El mensaje queda registrado y el vendedor o la inmobiliaria lo ve en su panel. No se garantiza un tiempo de respuesta.

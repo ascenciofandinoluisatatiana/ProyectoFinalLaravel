@@ -38,6 +38,8 @@ class PropiedadPublicaResource extends JsonResource
             // Fecha de publicación: el portal marca como "Nuevo" lo publicado hace pocos días
             'created' => $this->created_at?->toIso8601String(),
             'ver'     => (bool) $this->verificada,
+            // Publicada con un paquete pagado (sale antes que las de la publicación gratis)
+            'paga'    => ! (bool) $this->es_gratis,
             'score'   => (int) ($this->score ?? 0),
             // Ruta relativa: así funciona por el frontend (:3000) sin depender de APP_URL
             'img'     => $this->urlFoto($this->imagen),

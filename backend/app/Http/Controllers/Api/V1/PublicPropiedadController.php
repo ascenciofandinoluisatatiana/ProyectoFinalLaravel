@@ -87,7 +87,9 @@ class PublicPropiedadController extends Controller
             ->when($areaMin !== false && $areaMin !== null, fn ($q) => $q->where('area', '>=', $areaMin))
             ->when($banosMin !== false && $banosMin !== null, fn ($q) => $q->where('banos', '>=', $banosMin))
             ->when($estrato !== false && $estrato !== null, fn ($q) => $q->where('estrato', $estrato))
-            // Sin niveles pagados: todas se muestran igual, la más nueva primero
+            // Primero las publicadas con un paquete pagado y al final las de la publicación gratis;
+            // dentro de cada grupo, la más nueva primero
+            ->orderBy('propiedades.es_gratis')
             ->orderByDesc('propiedades.created_at')
             ->orderByDesc('propiedades.id');
 

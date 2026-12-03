@@ -195,6 +195,25 @@ class PaquetesPublicacionTest extends TestCase
         $this->assertDatabaseMissing('paquetes_publicacion', ['id' => $id]);
     }
 
+    public function test_el_portal_muestra_primero_las_pagadas_y_al_final_las_gratis(): void
+    {
+        $gratis = $this->crear(['barrio' => 'Gratis'])['data']['id'];
+        $paquete = PaquetePublicacion::where('cantidad', 10)->firstOrFail();
+        $this->actingAs($this->vendedor)->postJson('/api/v1/vendedor/paquetes-publicacion/comprar', ['paquete_id' => $paquete->id])->assertCreated();
+        $pagada = $this->crear(['barrio' => 'Pagada'])['data']['id'];
+
+        // La gratis es la más nueva y aun así va después de la pagada
+        Propiedad::whereKey($gratis)->update(['created_at' => now()->addHour()]);
+        auth()->logout();
+
+        $lista = collect($this->getJson('/api/v1/public/propiedades')->assertOk()->json('data'));
+        $this->assertSame([$pagada, $gratis], $lista->pluck('id')->all());
+        $this->assertSame([true, false], $lista->pluck('paga')->all());
+
+        // También al filtrar
+        $this->assertSame([$pagada, $gratis], collect($this->getJson('/api/v1/public/propiedades?operacion=venta&tipo=apartamento')->json('data'))->pluck('id')->all());
+    }
+
     public function test_el_administrador_ve_las_compras_con_lo_que_le_queda_a_cada_cuenta(): void
     {
         $this->crear();   // gasta la gratis

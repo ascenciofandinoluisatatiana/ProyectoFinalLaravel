@@ -7,6 +7,9 @@
      Si se recarga (F5 / Ctrl+Shift+R) o se usan los botones atrás / adelante, el navegador pide "/" y este script
      devuelve a la sección correspondiente (la sesión no se pierde).
    - Las páginas que leen ?tab=, ?q=, #historial, etc. siguen funcionando: se les da la dirección real.
+   - EXCEPCIÓN: con una publicación abierta (/inmuebles/venta/nombre-12) la barra SÍ muestra su dirección.
+     Así, al compartir desde el menú del navegador o del celular, o al copiar la barra, se envía el enlace
+     de esa publicación y no el de la página principal. Al cerrar el detalle se vuelve a ver solo el dominio.
    ============================================================================ */
 (function () {
     'use strict';
@@ -53,6 +56,10 @@
     function texto() { return real.pathname + real.search + real.hash; }
     guardar(texto());
 
+    // Dirección de una publicación: esta sí se deja ver (es la que la gente comparte)
+    function publica(camino) { return /^\/inmuebles\/(?:venta|arriendo)\/[^\/]*?-\d+\/?$/.test(camino); }
+    function enLaBarra() { return publica(real.pathname) ? texto() : '/'; }
+
     // El estado de cada entrada del historial lleva la ruta real: así atrás / adelante / F5 saben a dónde volver
     function conRuta(estado) {
         var e = {};
@@ -74,7 +81,7 @@
                     real.search = nueva.search;
                     real.hash = nueva.hash;
                     guardar(texto());
-                    if (oculto) url = '/';
+                    if (oculto) url = enLaBarra();
                 } catch (e) { }
             }
             if (oculto) estado = conRuta(estado);
@@ -98,7 +105,7 @@
     function esconder() {
         if (oculto) return;
         oculto = true;
-        try { original.replaceState.call(history, conRuta(history.state), '', '/'); } catch (e) { }
+        try { original.replaceState.call(history, conRuta(history.state), '', enLaBarra()); } catch (e) { }
     }
     esconder();
 
